@@ -9,6 +9,7 @@
 //! cargo run --example mock_transport --features mock,tokio
 //! ```
 #![allow(unused)]
+#![allow(deprecated)]
 
 use scalar_rs::transport::{InstantSleep, MockTransport};
 use scalar_rs::*;

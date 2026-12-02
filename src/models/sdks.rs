@@ -310,6 +310,7 @@ pub struct SdksUpdateBody {
     )]
     pub api_uid: Option<Option<String>>,
     /// Removed. A request that carries it is refused with a 400.
+    #[deprecated]
     #[serde(rename = "apiVersion", default, skip_serializing_if = "Option::is_none")]
     pub api_version: Option<serde_json::Value>,
 }
@@ -363,6 +364,7 @@ impl SdksUpdateBody {
     }
 
     /// Sets `api_version`, which `new` leaves unset.
+    #[deprecated]
     pub fn with_api_version(mut self, value: serde_json::Value) -> Self {
         self.api_version = Some(value);
         self

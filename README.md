@@ -104,6 +104,24 @@ above), and `Other` for any other status. It is non-exhaustive, so a match
 on it needs a `_` arm. `Error::status()` returns the status of an API failure
 and `None` for every other kind of error.
 
+## Raw responses
+
+A request builder that sends one request and decodes its body also offers
+`send_with_response()`. It returns a [`client::Response`] with the decoded
+`data` and the response `status`, `headers`, and server-assigned
+`request_id`, the same fields an `ApiError` carries when the request fails:
+
+```rust,ignore
+let response = client.registry().list_all_api_documents().send_with_response().await?;
+println!("status {}", response.status);
+if let Some(remaining) = response.headers.get("x-ratelimit-remaining") {
+    println!("requests remaining: {remaining:?}");
+}
+let data = response.data;
+```
+
+`send()` makes the same request and returns only `data`.
+
 ## Bring your own HTTP client
 
 Every request flows through the `transport::Transport` trait — one
@@ -150,6 +168,8 @@ A complete hyper-backed transport ships
 in [`examples/byo_transport_hyper.rs`](./examples/byo_transport_hyper.rs).
 Retries, deadlines, auth, and decoding stay in the SDK runtime, so a custom
 transport only moves one request and classifies its failures.
+It must return a 3xx response as is rather than follow it: the SDK follows
+redirects itself, dropping credentials when one leaves the origin.
 
 ## Testing with MockTransport
 

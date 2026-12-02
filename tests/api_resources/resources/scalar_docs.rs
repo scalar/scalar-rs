@@ -204,6 +204,9 @@ async fn update_project_all_params() {
                         .with_name("Acme Documentation".to_string())
                         .with_is_private(false)
                         .with_access_groups(vec!["UakgbKJ5m9gl0JDMbcJqL".to_string()])
+                        .with_login_portal_uid(ScalarDocsUpdateProjectBodyLoginPortalUid::Nanoid(
+                            "LakgbKJ5m9gl0JDMbcJqL".to_string(),
+                        ))
                         .with_active_theme_id("TakgbKJ5m9gl0JDMbcJqL".to_string())
                         .with_agent_enabled(true)
                         .with_analytics_enabled(true),
@@ -260,6 +263,9 @@ async fn publish_project_all_params() {
                 .publish_project(
                     "acme-docs",
                     ScalarDocsPublishProjectBody::new()
+                        .with_commit_sha(ScalarDocsPublishProjectBodyCommitSha::Variant2(
+                            "0123456789abcdef0123456789abcdef01234567".to_string(),
+                        ))
                         .with_preview(false)
                         .with_config_path("scalar.config.json".to_string()),
                 )
