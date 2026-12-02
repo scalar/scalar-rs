@@ -31,7 +31,6 @@ const CREDENTIAL_PLACEMENT: crate::http::CredentialPlacement = crate::http::Cred
     headers: &[],
     query: &[],
 };
-const IDEMPOTENCY_HEADER: &str = "Idempotency-Key";
 
 /// A named API environment with a preset base URL.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -104,13 +103,52 @@ struct Inner {
 }
 
 /// Per-request policy overrides set by operation builders (`.timeout()`,
-/// `.max_retries()`); unset fields fall back to the client-level defaults.
-#[derive(Clone, Copy, Default)]
+/// `.max_retries()`, `.extra_header()`, …); unset fields fall back to the
+/// client-level defaults.
+#[derive(Clone, Default)]
 pub(crate) struct RequestOverrides {
     /// Deadline override for this request only.
     pub(crate) timeout: Option<Duration>,
     /// Retry-count override for this request only.
     pub(crate) max_retries: Option<u32>,
+    /// Headers sent last, after the defaults, the operation's own headers and
+    /// the credentials, each name replacing every value it had (`.extra_header()`).
+    pub(crate) extra_headers: Vec<(String, String)>,
+    /// Query pairs appended after the operation's own (`.extra_query()`).
+    pub(crate) extra_query: Vec<(String, String)>,
+    /// Fields set on the JSON or form object body, each replacing the body's
+    /// field of the same name (`.extra_body()`).
+    pub(crate) extra_body: Vec<(String, serde_json::Value)>,
+}
+
+/// A decoded response together with the HTTP status and headers it arrived
+/// with, returned by `.send_with_response()` on a request builder.
+///
+/// The field names match a page of results and
+/// [`ApiError`](crate::error::ApiError), so the status and headers read the
+/// same on a success and on a failure.
+#[derive(Clone)]
+#[non_exhaustive]
+pub struct Response<T> {
+    /// The HTTP status of the response.
+    pub status: u16,
+    /// The full response header map.
+    pub headers: http::HeaderMap,
+    /// The server-assigned request id, when the response carried one.
+    pub request_id: Option<String>,
+    /// The decoded response body, as `send()` would have returned it.
+    pub data: T,
+}
+
+impl<T: std::fmt::Debug> std::fmt::Debug for Response<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Response")
+            .field("status", &self.status)
+            .field("headers", &crate::error::RedactedHeaders(&self.headers))
+            .field("request_id", &self.request_id)
+            .field("data", &self.data)
+            .finish()
+    }
 }
 
 /// Asynchronous client for the Scalar API.
@@ -164,14 +202,15 @@ impl Scalar {
     /// A caller-set timeout (per request, then client-wide) always applies. The
     /// default additionally covers small bodies (`small`), but never a binary
     /// download, which is legitimately large and slow.
-    fn body_deadline(&self, overrides: RequestOverrides, small: bool) -> Option<Duration> {
+    fn body_deadline(&self, overrides: &RequestOverrides, small: bool) -> Option<Duration> {
         overrides
             .timeout
             .or(self.inner.deadline)
             .or_else(|| small.then_some(DEFAULT_TIMEOUT))
     }
 
-    /// Builds, authenticates, and sends a request, decoding a JSON response.
+    /// Builds, authenticates, and sends a request, decoding a JSON response
+    /// along with its status and headers.
     pub(crate) async fn send<T: DeserializeOwned, B: Serialize>(
         &self,
         method: Method,
@@ -181,15 +220,15 @@ impl Scalar {
         body: Option<&B>,
         apply_auth: bool,
         overrides: RequestOverrides,
-    ) -> Result<T, Error> {
+    ) -> Result<Response<T>, Error> {
         let response = self
-            .dispatch(method, path, query, headers, body, apply_auth, overrides)
+            .dispatch(method, path, query, headers, body, apply_auth, &overrides)
             .await?;
-        let read_deadline = self.body_deadline(overrides, true);
+        let read_deadline = self.body_deadline(&overrides, true);
         crate::http::read_with_deadline(
             &*self.inner.sleep,
             read_deadline,
-            crate::http::decode_json(response, self.inner.max_response_size),
+            crate::http::decode_json_response(response, self.inner.max_response_size),
         )
         .await
     }
@@ -204,15 +243,15 @@ impl Scalar {
         body: Option<&B>,
         apply_auth: bool,
         overrides: RequestOverrides,
-    ) -> Result<(), Error> {
+    ) -> Result<Response<()>, Error> {
         let response = self
-            .dispatch(method, path, query, headers, body, apply_auth, overrides)
+            .dispatch(method, path, query, headers, body, apply_auth, &overrides)
             .await?;
-        let read_deadline = self.body_deadline(overrides, true);
+        let read_deadline = self.body_deadline(&overrides, true);
         crate::http::read_with_deadline(
             &*self.inner.sleep,
             read_deadline,
-            crate::http::decode_empty(response, self.inner.max_response_size),
+            crate::http::decode_empty_response(response, self.inner.max_response_size),
         )
         .await
     }
@@ -227,15 +266,15 @@ impl Scalar {
         body: Option<&B>,
         apply_auth: bool,
         overrides: RequestOverrides,
-    ) -> Result<bytes::Bytes, Error> {
+    ) -> Result<Response<bytes::Bytes>, Error> {
         let response = self
-            .dispatch(method, path, query, headers, body, apply_auth, overrides)
+            .dispatch(method, path, query, headers, body, apply_auth, &overrides)
             .await?;
-        let read_deadline = self.body_deadline(overrides, false);
+        let read_deadline = self.body_deadline(&overrides, false);
         crate::http::read_with_deadline(
             &*self.inner.sleep,
             read_deadline,
-            crate::http::decode_bytes(response, self.inner.max_response_size),
+            crate::http::decode_bytes_response(response, self.inner.max_response_size),
         )
         .await
     }
@@ -251,7 +290,7 @@ impl Scalar {
         apply_auth: bool,
         overrides: RequestOverrides,
     ) -> Result<http::Response<SdkBody>, Error> {
-        self.dispatch(method, path, query, headers, body, apply_auth, overrides)
+        self.dispatch(method, path, query, headers, body, apply_auth, &overrides)
             .await
     }
 
@@ -264,7 +303,7 @@ impl Scalar {
         headers: &[(String, String)],
         body: Option<&B>,
         apply_auth: bool,
-        overrides: RequestOverrides,
+        overrides: &RequestOverrides,
     ) -> Result<http::Response<SdkBody>, Error> {
         let mut url = if path.starts_with("http://") || path.starts_with("https://") {
             url::Url::parse(path).map_err(|error| Error::Config(error.to_string()))?
@@ -275,11 +314,13 @@ impl Scalar {
                 .map_err(|error| Error::Config(error.to_string()))?
         };
         ensure_same_origin(&self.inner.base_url, &url)?;
-        if !query.is_empty() {
+        if !query.is_empty() || !overrides.extra_query.is_empty() {
             // Query pairs go through the url crate's form_urlencoded serializer,
-            // which percent-encodes each name and value.
+            // which percent-encodes each name and value. The caller's extra pairs
+            // follow the operation's own, so a server reading the last value of a
+            // repeated name sees the per-call one.
             let mut pairs = url.query_pairs_mut();
-            for (name, value) in query {
+            for (name, value) in query.iter().chain(&overrides.extra_query) {
                 pairs.append_pair(name, value);
             }
         }
@@ -295,6 +336,7 @@ impl Scalar {
             }
             header_map.append(parsed, header_value(name, value)?);
         }
+        let extra_headers = extra_header_map(&overrides.extra_headers)?;
         // The SDK user agent rides as a plain header so every transport sends it
         // (including BYO ones). Checked after per-request headers land so a
         // default-header or per-request User-Agent overrides it — the wire never
@@ -314,9 +356,6 @@ impl Scalar {
         if !header_map.contains_key(http::header::ACCEPT) {
             header_map.insert(http::header::ACCEPT, JSON_ACCEPT);
         }
-        let keyed = headers
-            .iter()
-            .any(|(name, _)| name.eq_ignore_ascii_case(IDEMPOTENCY_HEADER));
         let mut request_body = SdkBody::empty();
         if let Some(body) = body {
             // `entry`+`or_insert` so a spec-declared Content-Type header param
@@ -324,11 +363,23 @@ impl Scalar {
             header_map
                 .entry(http::header::CONTENT_TYPE)
                 .or_insert(http::HeaderValue::from_static("application/json"));
-            request_body = SdkBody::from_bytes(serde_json::to_vec(body)?);
+            request_body = SdkBody::from_bytes(if overrides.extra_body.is_empty() {
+                serde_json::to_vec(body)?
+            } else {
+                let mut value = serde_json::to_value(body)?;
+                merge_extra_body(&mut value, &overrides.extra_body)?;
+                serde_json::to_vec(&value)?
+            });
+        } else if let Some(value) = bodyless_extra_body(&method, &overrides.extra_body)? {
+            header_map
+                .entry(http::header::CONTENT_TYPE)
+                .or_insert(http::HeaderValue::from_static("application/json"));
+            request_body = SdkBody::from_bytes(serde_json::to_vec(&value)?);
         }
         if apply_auth {
             self.inner.auth.apply(&mut header_map, &mut url)?;
         }
+        lay_extra_headers(&mut header_map, &extra_headers);
         let mut request = http::Request::new(request_body);
         *request.method_mut() = method;
         *request.uri_mut() = url
@@ -354,7 +405,6 @@ impl Scalar {
             request,
             max_retries,
             deadline,
-            keyed,
             CREDENTIAL_PLACEMENT,
         )
         .await
@@ -435,9 +485,9 @@ impl ScalarBuilder {
     /// therefore reach roughly `(2 + max_retries) × timeout`, plus backoff
     /// between attempts.
     ///
-    /// A body-read timeout is never retried: the request already reached
-    /// the server and may not be idempotent, so it fails straight through
-    /// as a transport timeout — unlike a stalled header phase, which still
+    /// A body-read timeout is never retried: the server has already
+    /// answered, so it fails straight through as a transport timeout —
+    /// unlike a stalled header phase, which still
     /// gets `max_retries` attempts. A stalled *error* body is cut off the
     /// same way, surfacing as that transport timeout instead of the
     /// status-carrying API error its headers announced.
@@ -662,6 +712,77 @@ fn header_name(name: &str) -> Result<http::header::HeaderName, Error> {
 /// value itself, which may be sensitive (idempotency keys, caller headers).
 fn header_value(name: &str, value: &str) -> Result<http::HeaderValue, Error> {
     http::HeaderValue::from_str(value).map_err(|_| Error::Config(format!("invalid value for header {name:?}")))
+}
+
+/// Parses a call's `.extra_header()` values, every value of a repeated name
+/// kept. Done before credentials are applied, so an invalid one fails the call
+/// before anything is sent, a token exchange included.
+fn extra_header_map(extra: &[(String, String)]) -> Result<http::HeaderMap, Error> {
+    let mut parsed = http::HeaderMap::new();
+    for (name, value) in extra {
+        parsed.append(header_name(name)?, header_value(name, value)?);
+    }
+    Ok(parsed)
+}
+
+/// Puts a call's parsed extra headers on a request, after every other header:
+/// each name replaces every value the request already carried under it (a
+/// default, an operation header, a credential), and all its extra values go.
+fn lay_extra_headers(header_map: &mut http::HeaderMap, extra: &http::HeaderMap) {
+    for name in extra.keys() {
+        header_map.remove(name);
+        for value in extra.get_all(name) {
+            header_map.append(name.clone(), value.clone());
+        }
+    }
+}
+
+/// The error for `.extra_body()` fields a request's body cannot take.
+fn extra_body_error() -> Error {
+    Error::Config(
+        "extra_body needs a JSON object request body, or no body on a request that is not a GET or HEAD".to_string(),
+    )
+}
+
+/// Sets a call's `.extra_body()` fields on `body`, each replacing the field of
+/// the same name. A body that is not a JSON object (an array, a string) has no
+/// fields to add, so it fails rather than dropping them.
+fn merge_extra_body(body: &mut serde_json::Value, extra: &[(String, serde_json::Value)]) -> Result<(), Error> {
+    if extra.is_empty() {
+        return Ok(());
+    }
+    let object = body.as_object_mut().ok_or_else(extra_body_error)?;
+    for (name, value) in extra {
+        object.insert(name.clone(), value.clone());
+    }
+    Ok(())
+}
+
+/// The body a request without one of its own sends its `.extra_body()` fields
+/// as: an object of just those fields, or `None` when there are none. A GET or
+/// HEAD carries no body, so extra fields on one fail instead.
+fn bodyless_extra_body(
+    method: &Method,
+    extra: &[(String, serde_json::Value)],
+) -> Result<Option<serde_json::Value>, Error> {
+    if extra.is_empty() {
+        return Ok(None);
+    }
+    if *method == Method::GET || *method == Method::HEAD {
+        return Err(extra_body_error());
+    }
+    Ok(Some(serde_json::Value::Object(extra.iter().cloned().collect())))
+}
+
+/// Refuses `.extra_body()` fields on a multipart or raw-bytes body, which has
+/// no JSON object to add them to.
+#[allow(dead_code)]
+fn reject_extra_body(extra: &[(String, serde_json::Value)]) -> Result<(), Error> {
+    if extra.is_empty() {
+        Ok(())
+    } else {
+        Err(extra_body_error())
+    }
 }
 
 /// Builds a header value from a credential, marking it sensitive so a

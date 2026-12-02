@@ -3,7 +3,9 @@
     ".": {
       "release-type": "rust",
       "extra-files": [
-        "README.md"
+        "README.md",
+        "SKILL.md",
+        ".claude/skills/scalar-rust-sdk/SKILL.md"
       ]
     }
   },

@@ -4,6 +4,7 @@
 //! paths without a network. Requires the `mock` and `tokio` cargo features
 //! (declared via `required-features` in Cargo.toml).
 #![allow(unused)]
+#![allow(deprecated)]
 
 use std::time::Duration;
 

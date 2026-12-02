@@ -9,10 +9,12 @@ pub mod error;
 pub mod explicit_null;
 #[doc(hidden)]
 pub mod http;
+#[allow(deprecated)]
 pub mod models;
 #[doc(hidden)]
 pub mod number;
 mod platform;
+#[allow(deprecated)]
 pub mod resources;
 pub mod transport;
 #[doc(hidden)]
@@ -22,6 +24,7 @@ pub use client::Environment;
 pub use client::Scalar;
 pub use client::ScalarBuilder;
 pub use error::{ApiError, ApiErrorKind, Error};
+#[allow(deprecated)]
 pub use models::{
     AccessGroup, AccessGroupName, AccessGroupsCreateBody, AccessGroupsCreateResponse, AccessGroupsRetrieveResponse,
     AccessGroupsUpdateBody, ActiveDeployment, ApiDocument, AuthenticationExchangePersonalTokenBody,

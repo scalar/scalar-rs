@@ -10,6 +10,7 @@
 //! cargo run --no-default-features --features tokio --example byo_transport_hyper
 //! ```
 #![allow(unused)]
+#![allow(deprecated)]
 
 use futures_util::StreamExt;
 use hyper_util::client::legacy::Client;
