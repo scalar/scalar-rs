@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.6.0](https://github.com/scalar/scalar-rs/compare/v0.5.0...v0.6.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** 2 breaking changes to the SDK surface.
+    - fields models::ScalarDocsPublishProjectBody.commit_sha — field retyped (breaking: changed in a way existing callers can observe)
+    - params models::ScalarDocsPublishProjectBody.with_commit_sha/#0 — argument value retyped (breaking: changed in a way existing callers can observe)
+
+### Features
+
+* **api:** add types `client::Response` (+324 more changes) ([ed311c6](https://github.com/scalar/scalar-rs/commit/ed311c62b665b21aae69034b54cb73dfadace421))
+* **api:** update SDK surface (4 changes) ([175db8d](https://github.com/scalar/scalar-rs/commit/175db8d37637bfdaac101a5c4975a9330cd5877c))
+* **api:** update SDK surface (4 changes) ([9826aad](https://github.com/scalar/scalar-rs/commit/9826aada642354d6fef4e53c48814a1888b1f56f))
+* **api:** update SDK surface (5 changes) ([fb30e1e](https://github.com/scalar/scalar-rs/commit/fb30e1ea26b81cbe31d5e384b57e5d7a9a14d7a2))
+
 ## [0.5.0](https://github.com/scalar/scalar-rs/compare/v0.4.0...v0.5.0) (2026-11-25)
 
 
