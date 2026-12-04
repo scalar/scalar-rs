@@ -142,12 +142,11 @@ async fn create_project_all_params() {
                     .with_is_private(false)
                     .with_blank(true)
                     .with_github_repository(ScalarDocsCreateProjectBodyGithubRepository::new(84, 123456789))
-                    .with_bitbucket_repository(
-                        ScalarDocsCreateProjectBodyBitbucketRepository::new(
-                            "{12345678-1234-4234-8234-123456789abc}".to_string(),
-                            "{abcdef01-1234-4234-8234-123456789abc}".to_string(),
-                        ),
-                    ),
+                    .with_bitbucket_repository(ScalarDocsCreateProjectBodyBitbucketRepository::new(
+                        "{12345678-1234-4234-8234-123456789abc}".to_string(),
+                        "{abcdef01-1234-4234-8234-123456789abc}".to_string(),
+                    ))
+                    .with_gitlab_repository(ScalarDocsCreateProjectBodyGitlabRepository::new(278964)),
                 )
                 .send()
                 .await?;
