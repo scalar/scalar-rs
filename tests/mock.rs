@@ -113,7 +113,7 @@ fn client_and_returned_futures_are_send() {
             result
         }
     });
-    // A raw-bytes download.
+    // A raw-bytes response.
     assert_send(&{
         let client = client.clone();
         async move {

@@ -20,6 +20,8 @@ pub struct GithubProject {
     pub name: String,
     #[serde(rename = "activeDeployment", default)]
     pub active_deployment: Option<ActiveDeployment>,
+    #[serde(rename = "privacyRevision", default, skip_serializing_if = "Option::is_none")]
+    pub privacy_revision: Option<String>,
     #[serde(rename = "lastPublished", default)]
     pub last_published: Option<i64>,
     #[serde(rename = "lastPublishedUid", default)]
@@ -65,7 +67,7 @@ impl GithubProject {
     /// argument, which is a breaking change either way.
     ///
     /// Set an optional field with its `with_*` setter:
-    /// `GithubProject::new(…).with_user_info_hook_secret_uid(…)`.
+    /// `GithubProject::new(…).with_privacy_revision(…)`.
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         uid: impl Into<String>,
@@ -93,6 +95,7 @@ impl GithubProject {
             updated_at,
             name: name.into(),
             active_deployment,
+            privacy_revision: None,
             last_published,
             last_published_uid,
             login_portal_uid: login_portal_uid.into(),
@@ -110,6 +113,12 @@ impl GithubProject {
             publish_message: publish_message.into(),
             repository: None,
         }
+    }
+
+    /// Sets `privacy_revision`, which `new` leaves unset.
+    pub fn with_privacy_revision(mut self, value: impl Into<String>) -> Self {
+        self.privacy_revision = Some(value.into());
+        self
     }
 
     /// Sets `user_info_hook_secret_uid`, which `new` leaves unset.
@@ -140,6 +149,8 @@ pub struct ActiveDeployment {
     pub domain: String,
     #[serde(rename = "publishedAt")]
     pub published_at: i64,
+    #[serde(rename = "searchForAgentsEnabled", default, skip_serializing_if = "Option::is_none")]
+    pub search_for_agents_enabled: Option<bool>,
 }
 
 impl ActiveDeployment {
@@ -147,12 +158,22 @@ impl ActiveDeployment {
     ///
     /// The arguments follow the order the API declares these fields in. A required field the API adds is a new
     /// argument, which is a breaking change either way.
+    ///
+    /// Set an optional field with its `with_*` setter:
+    /// `ActiveDeployment::new(uid, domain, published_at).with_search_for_agents_enabled(…)`.
     pub fn new(uid: impl Into<String>, domain: impl Into<String>, published_at: i64) -> Self {
         Self {
             uid: uid.into(),
             domain: domain.into(),
             published_at,
+            search_for_agents_enabled: None,
         }
+    }
+
+    /// Sets `search_for_agents_enabled`, which `new` leaves unset.
+    pub fn with_search_for_agents_enabled(mut self, value: bool) -> Self {
+        self.search_for_agents_enabled = Some(value);
+        self
     }
 }
 
