@@ -399,6 +399,8 @@ pub struct ScalarDocsCreateProjectBody {
     pub github_repository: Option<ScalarDocsCreateProjectBodyGithubRepository>,
     #[serde(rename = "bitbucketRepository", default, skip_serializing_if = "Option::is_none")]
     pub bitbucket_repository: Option<ScalarDocsCreateProjectBodyBitbucketRepository>,
+    #[serde(rename = "gitlabRepository", default, skip_serializing_if = "Option::is_none")]
+    pub gitlab_repository: Option<ScalarDocsCreateProjectBodyGitlabRepository>,
 }
 
 impl ScalarDocsCreateProjectBody {
@@ -418,6 +420,7 @@ impl ScalarDocsCreateProjectBody {
             provider,
             github_repository: None,
             bitbucket_repository: None,
+            gitlab_repository: None,
         }
     }
 
@@ -450,6 +453,12 @@ impl ScalarDocsCreateProjectBody {
         self.bitbucket_repository = Some(value);
         self
     }
+
+    /// Sets `gitlab_repository`, which `new` leaves unset.
+    pub fn with_gitlab_repository(mut self, value: ScalarDocsCreateProjectBodyGitlabRepository) -> Self {
+        self.gitlab_repository = Some(value);
+        self
+    }
 }
 
 /// Match on `as_str()` (or build one with `From<&str>`) when you need a value
@@ -465,6 +474,8 @@ pub enum ScalarDocsCreateProjectBodyProvider {
     Github,
     #[serde(rename = "bitbucket")]
     Bitbucket,
+    #[serde(rename = "gitlab")]
+    Gitlab,
     /// A value not known to this version of the SDK, preserved verbatim.
     #[serde(untagged)]
     Unknown(String),
@@ -477,6 +488,7 @@ impl ScalarDocsCreateProjectBodyProvider {
             Self::Forgejo => "forgejo",
             Self::Github => "github",
             Self::Bitbucket => "bitbucket",
+            Self::Gitlab => "gitlab",
             Self::Unknown(value) => value,
         }
     }
@@ -494,6 +506,7 @@ impl From<&str> for ScalarDocsCreateProjectBodyProvider {
             "forgejo" => Self::Forgejo,
             "github" => Self::Github,
             "bitbucket" => Self::Bitbucket,
+            "gitlab" => Self::Gitlab,
             other => Self::Unknown(other.to_owned()),
         }
     }
@@ -548,6 +561,23 @@ impl ScalarDocsCreateProjectBodyBitbucketRepository {
             workspace_uuid: workspace_uuid.into(),
             repo_uuid: repo_uuid.into(),
         }
+    }
+}
+
+/// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with
+/// `ScalarDocsCreateProjectBodyGitlabRepository::new` and the `with_*` setters rather than a struct literal. Fields
+/// stay public for reading.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ScalarDocsCreateProjectBodyGitlabRepository {
+    pub id: i64,
+}
+
+impl ScalarDocsCreateProjectBodyGitlabRepository {
+    /// Creates a new `ScalarDocsCreateProjectBodyGitlabRepository` from its required fields, leaving every optional one
+    /// unset.
+    pub fn new(id: i64) -> Self {
+        Self { id }
     }
 }
 
