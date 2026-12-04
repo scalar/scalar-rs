@@ -135,7 +135,8 @@ impl From<ApiError> for Error {
 /// problem document — preserved verbatim so callers can extract API-specific
 /// error fields, `raw` keeps the original body text for non-JSON error
 /// responses (e.g. an HTML 502 page) that `body` cannot hold, and `truncated`
-/// reports when the body was cut short at the client's response-size cap.
+/// reports when the body was cut short at the client's response-size cap or
+/// by its deadline.
 #[derive(Clone)]
 #[non_exhaustive]
 pub struct ApiError {
@@ -152,7 +153,7 @@ pub struct ApiError {
     /// plain-text or HTML error page is not silently discarded.
     pub raw: Option<String>,
     /// Whether the response body was cut short — at the client's configured
-    /// `max_response_size`, or by a mid-read failure. `body`/`raw` then hold
+    /// `max_response_size`, by the deadline, or by a mid-read failure. `body`/`raw` then hold
     /// only the leading bytes; the status, headers, and request id are always
     /// complete (an oversized error page must not mask the status).
     pub truncated: bool,
