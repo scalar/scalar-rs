@@ -20,6 +20,8 @@ pub struct GithubProject {
     pub name: String,
     #[serde(rename = "activeDeployment", default)]
     pub active_deployment: Option<ActiveDeployment>,
+    #[serde(rename = "privacyRevision", default, skip_serializing_if = "Option::is_none")]
+    pub privacy_revision: Option<String>,
     #[serde(rename = "lastPublished", default)]
     pub last_published: Option<i64>,
     #[serde(rename = "lastPublishedUid", default)]
@@ -65,7 +67,7 @@ impl GithubProject {
     /// argument, which is a breaking change either way.
     ///
     /// Set an optional field with its `with_*` setter:
-    /// `GithubProject::new(…).with_user_info_hook_secret_uid(…)`.
+    /// `GithubProject::new(…).with_privacy_revision(…)`.
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         uid: impl Into<String>,
@@ -93,6 +95,7 @@ impl GithubProject {
             updated_at,
             name: name.into(),
             active_deployment,
+            privacy_revision: None,
             last_published,
             last_published_uid,
             login_portal_uid: login_portal_uid.into(),
@@ -110,6 +113,12 @@ impl GithubProject {
             publish_message: publish_message.into(),
             repository: None,
         }
+    }
+
+    /// Sets `privacy_revision`, which `new` leaves unset.
+    pub fn with_privacy_revision(mut self, value: impl Into<String>) -> Self {
+        self.privacy_revision = Some(value.into());
+        self
     }
 
     /// Sets `user_info_hook_secret_uid`, which `new` leaves unset.
@@ -140,6 +149,8 @@ pub struct ActiveDeployment {
     pub domain: String,
     #[serde(rename = "publishedAt")]
     pub published_at: i64,
+    #[serde(rename = "searchForAgentsEnabled", default, skip_serializing_if = "Option::is_none")]
+    pub search_for_agents_enabled: Option<bool>,
 }
 
 impl ActiveDeployment {
@@ -147,12 +158,22 @@ impl ActiveDeployment {
     ///
     /// The arguments follow the order the API declares these fields in. A required field the API adds is a new
     /// argument, which is a breaking change either way.
+    ///
+    /// Set an optional field with its `with_*` setter:
+    /// `ActiveDeployment::new(uid, domain, published_at).with_search_for_agents_enabled(…)`.
     pub fn new(uid: impl Into<String>, domain: impl Into<String>, published_at: i64) -> Self {
         Self {
             uid: uid.into(),
             domain: domain.into(),
             published_at,
+            search_for_agents_enabled: None,
         }
+    }
+
+    /// Sets `search_for_agents_enabled`, which `new` leaves unset.
+    pub fn with_search_for_agents_enabled(mut self, value: bool) -> Self {
+        self.search_for_agents_enabled = Some(value);
+        self
     }
 }
 
@@ -399,6 +420,8 @@ pub struct ScalarDocsCreateProjectBody {
     pub github_repository: Option<ScalarDocsCreateProjectBodyGithubRepository>,
     #[serde(rename = "bitbucketRepository", default, skip_serializing_if = "Option::is_none")]
     pub bitbucket_repository: Option<ScalarDocsCreateProjectBodyBitbucketRepository>,
+    #[serde(rename = "gitlabRepository", default, skip_serializing_if = "Option::is_none")]
+    pub gitlab_repository: Option<ScalarDocsCreateProjectBodyGitlabRepository>,
 }
 
 impl ScalarDocsCreateProjectBody {
@@ -418,6 +441,7 @@ impl ScalarDocsCreateProjectBody {
             provider,
             github_repository: None,
             bitbucket_repository: None,
+            gitlab_repository: None,
         }
     }
 
@@ -450,6 +474,12 @@ impl ScalarDocsCreateProjectBody {
         self.bitbucket_repository = Some(value);
         self
     }
+
+    /// Sets `gitlab_repository`, which `new` leaves unset.
+    pub fn with_gitlab_repository(mut self, value: ScalarDocsCreateProjectBodyGitlabRepository) -> Self {
+        self.gitlab_repository = Some(value);
+        self
+    }
 }
 
 /// Match on `as_str()` (or build one with `From<&str>`) when you need a value
@@ -465,6 +495,8 @@ pub enum ScalarDocsCreateProjectBodyProvider {
     Github,
     #[serde(rename = "bitbucket")]
     Bitbucket,
+    #[serde(rename = "gitlab")]
+    Gitlab,
     /// A value not known to this version of the SDK, preserved verbatim.
     #[serde(untagged)]
     Unknown(String),
@@ -477,6 +509,7 @@ impl ScalarDocsCreateProjectBodyProvider {
             Self::Forgejo => "forgejo",
             Self::Github => "github",
             Self::Bitbucket => "bitbucket",
+            Self::Gitlab => "gitlab",
             Self::Unknown(value) => value,
         }
     }
@@ -494,6 +527,7 @@ impl From<&str> for ScalarDocsCreateProjectBodyProvider {
             "forgejo" => Self::Forgejo,
             "github" => Self::Github,
             "bitbucket" => Self::Bitbucket,
+            "gitlab" => Self::Gitlab,
             other => Self::Unknown(other.to_owned()),
         }
     }
@@ -548,6 +582,23 @@ impl ScalarDocsCreateProjectBodyBitbucketRepository {
             workspace_uuid: workspace_uuid.into(),
             repo_uuid: repo_uuid.into(),
         }
+    }
+}
+
+/// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with
+/// `ScalarDocsCreateProjectBodyGitlabRepository::new` and the `with_*` setters rather than a struct literal. Fields
+/// stay public for reading.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ScalarDocsCreateProjectBodyGitlabRepository {
+    pub id: i64,
+}
+
+impl ScalarDocsCreateProjectBodyGitlabRepository {
+    /// Creates a new `ScalarDocsCreateProjectBodyGitlabRepository` from its required fields, leaving every optional one
+    /// unset.
+    pub fn new(id: i64) -> Self {
+        Self { id }
     }
 }
 
@@ -680,7 +731,7 @@ impl ScalarDocsPublishProjectResponse {
 #[non_exhaustive]
 pub struct ScalarDocsPublishProjectBody {
     #[serde(rename = "commitSha", default, skip_serializing_if = "Option::is_none")]
-    pub commit_sha: Option<String>,
+    pub commit_sha: Option<ScalarDocsPublishProjectBodyCommitSha>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub preview: Option<bool>,
     #[serde(rename = "configPath", default, skip_serializing_if = "Option::is_none")]
@@ -701,8 +752,8 @@ impl ScalarDocsPublishProjectBody {
     }
 
     /// Sets `commit_sha`, which `new` leaves unset.
-    pub fn with_commit_sha(mut self, value: impl Into<String>) -> Self {
-        self.commit_sha = Some(value.into());
+    pub fn with_commit_sha(mut self, value: ScalarDocsPublishProjectBodyCommitSha) -> Self {
+        self.commit_sha = Some(value);
         self
     }
 
@@ -717,6 +768,21 @@ impl ScalarDocsPublishProjectBody {
         self.config_path = Some(value.into());
         self
     }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+#[non_exhaustive]
+pub enum ScalarDocsPublishProjectBodyCommitSha {
+    Variant1(String),
+    Variant2(String),
+    /// A variant not recognized by this version of the SDK, preserved verbatim.
+    ///
+    /// Match the specific variants first. Matching this one directly is an
+    /// anti-pattern: that arm silently stops matching once a future SDK
+    /// release adds the real variant.
+    #[serde(untagged)]
+    Unknown(serde_json::Value),
 }
 
 /// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with
