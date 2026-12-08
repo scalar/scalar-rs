@@ -28,7 +28,7 @@ impl VersionsResource {
 pub struct CreateRequestBuilder {
     client: crate::client::Scalar,
     uid: String,
-    body: crate::models::VersionsCreateBody,
+    body: Box<crate::models::VersionsCreateBody>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -42,7 +42,7 @@ impl CreateRequestBuilder {
         Self {
             client,
             uid,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,

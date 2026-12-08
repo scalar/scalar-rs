@@ -312,7 +312,7 @@ pub struct CreateRequestBuilder {
     client: crate::client::Scalar,
     namespace: String,
     slug: String,
-    body: crate::models::VersionCreateBody,
+    body: Box<crate::models::VersionCreateBody>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -332,7 +332,7 @@ impl CreateRequestBuilder {
             client,
             namespace,
             slug,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,
@@ -408,7 +408,7 @@ impl CreateRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::VersionCreateResponse, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -428,6 +428,15 @@ impl CreateRequestBuilder {
     pub async fn send_with_response(
         self,
     ) -> Result<crate::client::Response<crate::models::VersionCreateResponse>, crate::error::Error> {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(
+        self,
+    ) -> Result<crate::client::Response<Box<crate::models::VersionCreateResponse>>, crate::error::Error> {
         let path = format!(
             "/v1/schemas/{}/{}/version",
             crate::http::path_param(&self.namespace)?,
@@ -447,7 +456,7 @@ impl CreateRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::VersionCreateResponse, _>(
+            .send::<Box<crate::models::VersionCreateResponse>, _>(
                 http::Method::POST,
                 &path,
                 &query,

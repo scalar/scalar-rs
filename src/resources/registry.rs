@@ -394,7 +394,7 @@ impl ListApiDocumentsRequestBuilder {
 pub struct CreateApiDocumentRequestBuilder {
     client: crate::client::Scalar,
     namespace: String,
-    body: crate::models::RegistryCreateApiDocumentBody,
+    body: Box<crate::models::RegistryCreateApiDocumentBody>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -412,7 +412,7 @@ impl CreateApiDocumentRequestBuilder {
         Self {
             client,
             namespace,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,
@@ -488,7 +488,7 @@ impl CreateApiDocumentRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::RegistryCreateApiDocumentResponse, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -508,6 +508,16 @@ impl CreateApiDocumentRequestBuilder {
     pub async fn send_with_response(
         self,
     ) -> Result<crate::client::Response<crate::models::RegistryCreateApiDocumentResponse>, crate::error::Error> {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(
+        self,
+    ) -> Result<crate::client::Response<Box<crate::models::RegistryCreateApiDocumentResponse>>, crate::error::Error>
+    {
         let path = format!("/v1/apis/{}", crate::http::path_param(&self.namespace)?);
         let query: Vec<(String, String)> = Vec::new();
         let mut headers: Vec<(String, String)> = Vec::new();
@@ -523,7 +533,7 @@ impl CreateApiDocumentRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::RegistryCreateApiDocumentResponse, _>(
+            .send::<Box<crate::models::RegistryCreateApiDocumentResponse>, _>(
                 http::Method::POST,
                 &path,
                 &query,
@@ -541,7 +551,7 @@ pub struct UpdateApiDocumentRequestBuilder {
     client: crate::client::Scalar,
     namespace: String,
     slug: String,
-    body: crate::models::RegistryUpdateApiDocumentBody,
+    body: Box<crate::models::RegistryUpdateApiDocumentBody>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -561,7 +571,7 @@ impl UpdateApiDocumentRequestBuilder {
             client,
             namespace,
             slug,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,
@@ -945,7 +955,7 @@ pub struct UpdateApiDocumentVersionRequestBuilder {
     namespace: String,
     slug: String,
     semver: String,
-    body: crate::models::RegistryUpdateApiDocumentVersionBody,
+    body: Box<crate::models::RegistryUpdateApiDocumentVersionBody>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -967,7 +977,7 @@ impl UpdateApiDocumentVersionRequestBuilder {
             namespace,
             slug,
             semver,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,
@@ -1043,7 +1053,7 @@ impl UpdateApiDocumentVersionRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::RegistryUpdateApiDocumentVersionResponse, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -1064,6 +1074,18 @@ impl UpdateApiDocumentVersionRequestBuilder {
         self,
     ) -> Result<crate::client::Response<crate::models::RegistryUpdateApiDocumentVersionResponse>, crate::error::Error>
     {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(
+        self,
+    ) -> Result<
+        crate::client::Response<Box<crate::models::RegistryUpdateApiDocumentVersionResponse>>,
+        crate::error::Error,
+    > {
         let path = format!(
             "/v1/apis/{}/{}/version/{}",
             crate::http::path_param(&self.namespace)?,
@@ -1084,7 +1106,7 @@ impl UpdateApiDocumentVersionRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::RegistryUpdateApiDocumentVersionResponse, _>(
+            .send::<Box<crate::models::RegistryUpdateApiDocumentVersionResponse>, _>(
                 http::Method::PATCH,
                 &path,
                 &query,
@@ -1324,7 +1346,7 @@ impl ListApiDocumentVersionMetadataRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::ManagedDocVersion, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -1344,6 +1366,15 @@ impl ListApiDocumentVersionMetadataRequestBuilder {
     pub async fn send_with_response(
         self,
     ) -> Result<crate::client::Response<crate::models::ManagedDocVersion>, crate::error::Error> {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(
+        self,
+    ) -> Result<crate::client::Response<Box<crate::models::ManagedDocVersion>>, crate::error::Error> {
         let path = format!(
             "/v1/apis/{}/{}/version/{}/metadata",
             crate::http::path_param(&self.namespace)?,
@@ -1361,7 +1392,7 @@ impl ListApiDocumentVersionMetadataRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::ManagedDocVersion, _>(
+            .send::<Box<crate::models::ManagedDocVersion>, _>(
                 http::Method::GET,
                 &path,
                 &query,
@@ -1379,7 +1410,7 @@ pub struct CreateApiDocumentVersionRequestBuilder {
     client: crate::client::Scalar,
     namespace: String,
     slug: String,
-    body: crate::models::RegistryCreateApiDocumentVersionBody,
+    body: Box<crate::models::RegistryCreateApiDocumentVersionBody>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -1399,7 +1430,7 @@ impl CreateApiDocumentVersionRequestBuilder {
             client,
             namespace,
             slug,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,
@@ -1475,7 +1506,7 @@ impl CreateApiDocumentVersionRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::ManagedDocVersion, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -1495,6 +1526,15 @@ impl CreateApiDocumentVersionRequestBuilder {
     pub async fn send_with_response(
         self,
     ) -> Result<crate::client::Response<crate::models::ManagedDocVersion>, crate::error::Error> {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(
+        self,
+    ) -> Result<crate::client::Response<Box<crate::models::ManagedDocVersion>>, crate::error::Error> {
         let path = format!(
             "/v1/apis/{}/{}/version",
             crate::http::path_param(&self.namespace)?,
@@ -1514,7 +1554,7 @@ impl CreateApiDocumentVersionRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::ManagedDocVersion, _>(
+            .send::<Box<crate::models::ManagedDocVersion>, _>(
                 http::Method::POST,
                 &path,
                 &query,
@@ -1532,7 +1572,7 @@ pub struct CreateApiDocumentAccessGroupRequestBuilder {
     client: crate::client::Scalar,
     namespace: String,
     slug: String,
-    body: crate::models::AccessGroup,
+    body: Box<crate::models::AccessGroup>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -1547,7 +1587,7 @@ impl CreateApiDocumentAccessGroupRequestBuilder {
             client,
             namespace,
             slug,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,
@@ -1670,7 +1710,7 @@ pub struct DeleteApiDocumentAccessGroupRequestBuilder {
     client: crate::client::Scalar,
     namespace: String,
     slug: String,
-    body: crate::models::AccessGroup,
+    body: Box<crate::models::AccessGroup>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -1685,7 +1725,7 @@ impl DeleteApiDocumentAccessGroupRequestBuilder {
             client,
             namespace,
             slug,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,

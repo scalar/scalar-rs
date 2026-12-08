@@ -51,6 +51,8 @@ pub struct GithubProject {
     pub chat_insights_enabled: bool,
     #[serde(rename = "accessGroups")]
     pub access_groups: serde_json::Value,
+    #[serde(rename = "signInExpirySeconds", default, skip_serializing_if = "Option::is_none")]
+    pub sign_in_expiry_seconds: Option<i64>,
     pub slug: String,
     #[serde(rename = "publishStatus")]
     pub publish_status: String,
@@ -108,6 +110,7 @@ impl GithubProject {
             analytics_enabled,
             chat_insights_enabled,
             access_groups,
+            sign_in_expiry_seconds: None,
             slug: slug.into(),
             publish_status: publish_status.into(),
             publish_message: publish_message.into(),
@@ -121,8 +124,20 @@ impl GithubProject {
         self
     }
 
+    /// Sets `privacy_revision` in place; the `&mut self` form of `with_privacy_revision`.
+    pub fn set_privacy_revision(&mut self, value: impl Into<String>) -> &mut Self {
+        self.privacy_revision = Some(value.into());
+        self
+    }
+
     /// Sets `user_info_hook_secret_uid`, which `new` leaves unset.
     pub fn with_user_info_hook_secret_uid(mut self, value: impl Into<String>) -> Self {
+        self.user_info_hook_secret_uid = Some(value.into());
+        self
+    }
+
+    /// Sets `user_info_hook_secret_uid` in place; the `&mut self` form of `with_user_info_hook_secret_uid`.
+    pub fn set_user_info_hook_secret_uid(&mut self, value: impl Into<String>) -> &mut Self {
         self.user_info_hook_secret_uid = Some(value.into());
         self
     }
@@ -133,8 +148,32 @@ impl GithubProject {
         self
     }
 
+    /// Sets `typesense_id` in place; the `&mut self` form of `with_typesense_id`.
+    pub fn set_typesense_id(&mut self, value: f64) -> &mut Self {
+        self.typesense_id = Some(value);
+        self
+    }
+
+    /// Sets `sign_in_expiry_seconds`, which `new` leaves unset.
+    pub fn with_sign_in_expiry_seconds(mut self, value: i64) -> Self {
+        self.sign_in_expiry_seconds = Some(value);
+        self
+    }
+
+    /// Sets `sign_in_expiry_seconds` in place; the `&mut self` form of `with_sign_in_expiry_seconds`.
+    pub fn set_sign_in_expiry_seconds(&mut self, value: i64) -> &mut Self {
+        self.sign_in_expiry_seconds = Some(value);
+        self
+    }
+
     /// Sets `repository`, which `new` leaves unset.
     pub fn with_repository(mut self, value: GithubProjectRepository) -> Self {
+        self.repository = Some(value);
+        self
+    }
+
+    /// Sets `repository` in place; the `&mut self` form of `with_repository`.
+    pub fn set_repository(&mut self, value: GithubProjectRepository) -> &mut Self {
         self.repository = Some(value);
         self
     }
@@ -172,6 +211,12 @@ impl ActiveDeployment {
 
     /// Sets `search_for_agents_enabled`, which `new` leaves unset.
     pub fn with_search_for_agents_enabled(mut self, value: bool) -> Self {
+        self.search_for_agents_enabled = Some(value);
+        self
+    }
+
+    /// Sets `search_for_agents_enabled` in place; the `&mut self` form of `with_search_for_agents_enabled`.
+    pub fn set_search_for_agents_enabled(&mut self, value: bool) -> &mut Self {
         self.search_for_agents_enabled = Some(value);
         self
     }
@@ -360,6 +405,12 @@ impl ScalarDocsCreateGuideBody {
         self.slug = Some(value.into());
         self
     }
+
+    /// Sets `slug` in place; the `&mut self` form of `with_slug`.
+    pub fn set_slug(&mut self, value: impl Into<String>) -> &mut Self {
+        self.slug = Some(value.into());
+        self
+    }
 }
 
 /// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with
@@ -451,8 +502,20 @@ impl ScalarDocsCreateProjectBody {
         self
     }
 
+    /// Sets `slug` in place; the `&mut self` form of `with_slug`.
+    pub fn set_slug(&mut self, value: impl Into<String>) -> &mut Self {
+        self.slug = Some(value.into());
+        self
+    }
+
     /// Sets `is_private`, which `new` leaves unset.
     pub fn with_is_private(mut self, value: bool) -> Self {
+        self.is_private = Some(value);
+        self
+    }
+
+    /// Sets `is_private` in place; the `&mut self` form of `with_is_private`.
+    pub fn set_is_private(&mut self, value: bool) -> &mut Self {
         self.is_private = Some(value);
         self
     }
@@ -463,8 +526,20 @@ impl ScalarDocsCreateProjectBody {
         self
     }
 
+    /// Sets `blank` in place; the `&mut self` form of `with_blank`.
+    pub fn set_blank(&mut self, value: bool) -> &mut Self {
+        self.blank = Some(value);
+        self
+    }
+
     /// Sets `github_repository`, which `new` leaves unset.
     pub fn with_github_repository(mut self, value: ScalarDocsCreateProjectBodyGithubRepository) -> Self {
+        self.github_repository = Some(value);
+        self
+    }
+
+    /// Sets `github_repository` in place; the `&mut self` form of `with_github_repository`.
+    pub fn set_github_repository(&mut self, value: ScalarDocsCreateProjectBodyGithubRepository) -> &mut Self {
         self.github_repository = Some(value);
         self
     }
@@ -475,8 +550,20 @@ impl ScalarDocsCreateProjectBody {
         self
     }
 
+    /// Sets `bitbucket_repository` in place; the `&mut self` form of `with_bitbucket_repository`.
+    pub fn set_bitbucket_repository(&mut self, value: ScalarDocsCreateProjectBodyBitbucketRepository) -> &mut Self {
+        self.bitbucket_repository = Some(value);
+        self
+    }
+
     /// Sets `gitlab_repository`, which `new` leaves unset.
     pub fn with_gitlab_repository(mut self, value: ScalarDocsCreateProjectBodyGitlabRepository) -> Self {
+        self.gitlab_repository = Some(value);
+        self
+    }
+
+    /// Sets `gitlab_repository` in place; the `&mut self` form of `with_gitlab_repository`.
+    pub fn set_gitlab_repository(&mut self, value: ScalarDocsCreateProjectBodyGitlabRepository) -> &mut Self {
         self.gitlab_repository = Some(value);
         self
     }
@@ -650,8 +737,20 @@ impl ScalarDocsUpdateProjectBody {
         self
     }
 
+    /// Sets `name` in place; the `&mut self` form of `with_name`.
+    pub fn set_name(&mut self, value: impl Into<String>) -> &mut Self {
+        self.name = Some(value.into());
+        self
+    }
+
     /// Sets `is_private`, which `new` leaves unset.
     pub fn with_is_private(mut self, value: bool) -> Self {
+        self.is_private = Some(value);
+        self
+    }
+
+    /// Sets `is_private` in place; the `&mut self` form of `with_is_private`.
+    pub fn set_is_private(&mut self, value: bool) -> &mut Self {
         self.is_private = Some(value);
         self
     }
@@ -662,8 +761,20 @@ impl ScalarDocsUpdateProjectBody {
         self
     }
 
+    /// Sets `access_groups` in place; the `&mut self` form of `with_access_groups`.
+    pub fn set_access_groups(&mut self, value: Vec<String>) -> &mut Self {
+        self.access_groups = Some(value);
+        self
+    }
+
     /// Sets `login_portal_uid`, which `new` leaves unset.
     pub fn with_login_portal_uid(mut self, value: ScalarDocsUpdateProjectBodyLoginPortalUid) -> Self {
+        self.login_portal_uid = Some(value);
+        self
+    }
+
+    /// Sets `login_portal_uid` in place; the `&mut self` form of `with_login_portal_uid`.
+    pub fn set_login_portal_uid(&mut self, value: ScalarDocsUpdateProjectBodyLoginPortalUid) -> &mut Self {
         self.login_portal_uid = Some(value);
         self
     }
@@ -674,14 +785,32 @@ impl ScalarDocsUpdateProjectBody {
         self
     }
 
+    /// Sets `active_theme_id` in place; the `&mut self` form of `with_active_theme_id`.
+    pub fn set_active_theme_id(&mut self, value: impl Into<String>) -> &mut Self {
+        self.active_theme_id = Some(value.into());
+        self
+    }
+
     /// Sets `agent_enabled`, which `new` leaves unset.
     pub fn with_agent_enabled(mut self, value: bool) -> Self {
         self.agent_enabled = Some(value);
         self
     }
 
+    /// Sets `agent_enabled` in place; the `&mut self` form of `with_agent_enabled`.
+    pub fn set_agent_enabled(&mut self, value: bool) -> &mut Self {
+        self.agent_enabled = Some(value);
+        self
+    }
+
     /// Sets `analytics_enabled`, which `new` leaves unset.
     pub fn with_analytics_enabled(mut self, value: bool) -> Self {
+        self.analytics_enabled = Some(value);
+        self
+    }
+
+    /// Sets `analytics_enabled` in place; the `&mut self` form of `with_analytics_enabled`.
+    pub fn set_analytics_enabled(&mut self, value: bool) -> &mut Self {
         self.analytics_enabled = Some(value);
         self
     }
@@ -757,14 +886,32 @@ impl ScalarDocsPublishProjectBody {
         self
     }
 
+    /// Sets `commit_sha` in place; the `&mut self` form of `with_commit_sha`.
+    pub fn set_commit_sha(&mut self, value: ScalarDocsPublishProjectBodyCommitSha) -> &mut Self {
+        self.commit_sha = Some(value);
+        self
+    }
+
     /// Sets `preview`, which `new` leaves unset.
     pub fn with_preview(mut self, value: bool) -> Self {
         self.preview = Some(value);
         self
     }
 
+    /// Sets `preview` in place; the `&mut self` form of `with_preview`.
+    pub fn set_preview(&mut self, value: bool) -> &mut Self {
+        self.preview = Some(value);
+        self
+    }
+
     /// Sets `config_path`, which `new` leaves unset.
     pub fn with_config_path(mut self, value: impl Into<String>) -> Self {
+        self.config_path = Some(value.into());
+        self
+    }
+
+    /// Sets `config_path` in place; the `&mut self` form of `with_config_path`.
+    pub fn set_config_path(&mut self, value: impl Into<String>) -> &mut Self {
         self.config_path = Some(value.into());
         self
     }
@@ -884,8 +1031,20 @@ impl ScalarDocsUpdateProjectConfigBody {
         self
     }
 
+    /// Sets `ref` in place; the `&mut self` form of `with_ref`.
+    pub fn set_ref(&mut self, value: impl Into<String>) -> &mut Self {
+        self.r#ref = Some(value.into());
+        self
+    }
+
     /// Sets `base_token`, which `new` leaves unset.
     pub fn with_base_token(mut self, value: impl Into<String>) -> Self {
+        self.base_token = Some(value.into());
+        self
+    }
+
+    /// Sets `base_token` in place; the `&mut self` form of `with_base_token`.
+    pub fn set_base_token(&mut self, value: impl Into<String>) -> &mut Self {
         self.base_token = Some(value.into());
         self
     }
@@ -896,8 +1055,20 @@ impl ScalarDocsUpdateProjectConfigBody {
         self
     }
 
+    /// Sets `message` in place; the `&mut self` form of `with_message`.
+    pub fn set_message(&mut self, value: impl Into<String>) -> &mut Self {
+        self.message = Some(value.into());
+        self
+    }
+
     /// Sets `path`, which `new` leaves unset.
     pub fn with_path(mut self, value: impl Into<String>) -> Self {
+        self.path = Some(value.into());
+        self
+    }
+
+    /// Sets `path` in place; the `&mut self` form of `with_path`.
+    pub fn set_path(&mut self, value: impl Into<String>) -> &mut Self {
         self.path = Some(value.into());
         self
     }

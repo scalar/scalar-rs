@@ -221,7 +221,7 @@ impl ListGuidesRequestBuilder {
 #[must_use = "a request builder does nothing until `.send().await` is called"]
 pub struct CreateGuideRequestBuilder {
     client: crate::client::Scalar,
-    body: crate::models::ScalarDocsCreateGuideBody,
+    body: Box<crate::models::ScalarDocsCreateGuideBody>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -234,7 +234,7 @@ impl CreateGuideRequestBuilder {
     fn new(client: crate::client::Scalar, body: crate::models::ScalarDocsCreateGuideBody) -> Self {
         Self {
             client,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,
@@ -310,7 +310,7 @@ impl CreateGuideRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::ScalarDocsCreateGuideResponse, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -330,6 +330,15 @@ impl CreateGuideRequestBuilder {
     pub async fn send_with_response(
         self,
     ) -> Result<crate::client::Response<crate::models::ScalarDocsCreateGuideResponse>, crate::error::Error> {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(
+        self,
+    ) -> Result<crate::client::Response<Box<crate::models::ScalarDocsCreateGuideResponse>>, crate::error::Error> {
         let path = "/v1/guides".to_string();
         let query: Vec<(String, String)> = Vec::new();
         let mut headers: Vec<(String, String)> = Vec::new();
@@ -345,7 +354,7 @@ impl CreateGuideRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::ScalarDocsCreateGuideResponse, _>(
+            .send::<Box<crate::models::ScalarDocsCreateGuideResponse>, _>(
                 http::Method::POST,
                 &path,
                 &query,
@@ -450,7 +459,7 @@ impl PublishGuideRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::ScalarDocsPublishGuideResponse, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -470,6 +479,15 @@ impl PublishGuideRequestBuilder {
     pub async fn send_with_response(
         self,
     ) -> Result<crate::client::Response<crate::models::ScalarDocsPublishGuideResponse>, crate::error::Error> {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(
+        self,
+    ) -> Result<crate::client::Response<Box<crate::models::ScalarDocsPublishGuideResponse>>, crate::error::Error> {
         let path = format!("/v1/guides/{}/publish", crate::http::path_param(&self.slug)?);
         let query: Vec<(String, String)> = Vec::new();
         let mut headers: Vec<(String, String)> = Vec::new();
@@ -485,7 +503,7 @@ impl PublishGuideRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::ScalarDocsPublishGuideResponse, _>(
+            .send::<Box<crate::models::ScalarDocsPublishGuideResponse>, _>(
                 http::Method::POST,
                 &path,
                 &query,
@@ -587,7 +605,7 @@ impl ListProjectsRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::ScalarDocsListProjectsResponse, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -607,6 +625,15 @@ impl ListProjectsRequestBuilder {
     pub async fn send_with_response(
         self,
     ) -> Result<crate::client::Response<crate::models::ScalarDocsListProjectsResponse>, crate::error::Error> {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(
+        self,
+    ) -> Result<crate::client::Response<Box<crate::models::ScalarDocsListProjectsResponse>>, crate::error::Error> {
         let path = "/v1/docs".to_string();
         let mut query: Vec<(String, String)> = Vec::new();
         if let Some(value) = &self.limit {
@@ -622,7 +649,7 @@ impl ListProjectsRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::ScalarDocsListProjectsResponse, _>(
+            .send::<Box<crate::models::ScalarDocsListProjectsResponse>, _>(
                 http::Method::GET,
                 &path,
                 &query,
@@ -638,7 +665,7 @@ impl ListProjectsRequestBuilder {
 #[must_use = "a request builder does nothing until `.send().await` is called"]
 pub struct CreateProjectRequestBuilder {
     client: crate::client::Scalar,
-    body: crate::models::ScalarDocsCreateProjectBody,
+    body: Box<crate::models::ScalarDocsCreateProjectBody>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -651,7 +678,7 @@ impl CreateProjectRequestBuilder {
     fn new(client: crate::client::Scalar, body: crate::models::ScalarDocsCreateProjectBody) -> Self {
         Self {
             client,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,
@@ -727,7 +754,7 @@ impl CreateProjectRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::DocsProject, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -747,6 +774,13 @@ impl CreateProjectRequestBuilder {
     pub async fn send_with_response(
         self,
     ) -> Result<crate::client::Response<crate::models::DocsProject>, crate::error::Error> {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(self) -> Result<crate::client::Response<Box<crate::models::DocsProject>>, crate::error::Error> {
         let path = "/v1/docs".to_string();
         let query: Vec<(String, String)> = Vec::new();
         let mut headers: Vec<(String, String)> = Vec::new();
@@ -762,7 +796,15 @@ impl CreateProjectRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::DocsProject, _>(http::Method::POST, &path, &query, &headers, body, true, overrides)
+            .send::<Box<crate::models::DocsProject>, _>(
+                http::Method::POST,
+                &path,
+                &query,
+                &headers,
+                body,
+                true,
+                overrides,
+            )
             .await
     }
 }
@@ -851,7 +893,7 @@ impl RetrieveProjectRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::DocsProject, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -871,6 +913,13 @@ impl RetrieveProjectRequestBuilder {
     pub async fn send_with_response(
         self,
     ) -> Result<crate::client::Response<crate::models::DocsProject>, crate::error::Error> {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(self) -> Result<crate::client::Response<Box<crate::models::DocsProject>>, crate::error::Error> {
         let path = format!("/v1/docs/{}", crate::http::path_param(&self.slug)?);
         let query: Vec<(String, String)> = Vec::new();
         let headers: Vec<(String, String)> = Vec::new();
@@ -883,7 +932,15 @@ impl RetrieveProjectRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::DocsProject, _>(http::Method::GET, &path, &query, &headers, body, true, overrides)
+            .send::<Box<crate::models::DocsProject>, _>(
+                http::Method::GET,
+                &path,
+                &query,
+                &headers,
+                body,
+                true,
+                overrides,
+            )
             .await
     }
 }
@@ -892,7 +949,7 @@ impl RetrieveProjectRequestBuilder {
 pub struct UpdateProjectRequestBuilder {
     client: crate::client::Scalar,
     slug: String,
-    body: crate::models::ScalarDocsUpdateProjectBody,
+    body: Box<crate::models::ScalarDocsUpdateProjectBody>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -906,7 +963,7 @@ impl UpdateProjectRequestBuilder {
         Self {
             client,
             slug,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,
@@ -1154,7 +1211,7 @@ impl DeleteProjectRequestBuilder {
 pub struct PublishProjectRequestBuilder {
     client: crate::client::Scalar,
     slug: String,
-    body: crate::models::ScalarDocsPublishProjectBody,
+    body: Box<crate::models::ScalarDocsPublishProjectBody>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -1168,7 +1225,7 @@ impl PublishProjectRequestBuilder {
         Self {
             client,
             slug,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,
@@ -1244,7 +1301,7 @@ impl PublishProjectRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::ScalarDocsPublishProjectResponse, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -1264,6 +1321,16 @@ impl PublishProjectRequestBuilder {
     pub async fn send_with_response(
         self,
     ) -> Result<crate::client::Response<crate::models::ScalarDocsPublishProjectResponse>, crate::error::Error> {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(
+        self,
+    ) -> Result<crate::client::Response<Box<crate::models::ScalarDocsPublishProjectResponse>>, crate::error::Error>
+    {
         let path = format!("/v1/docs/{}/publish", crate::http::path_param(&self.slug)?);
         let query: Vec<(String, String)> = Vec::new();
         let mut headers: Vec<(String, String)> = Vec::new();
@@ -1279,7 +1346,7 @@ impl PublishProjectRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::ScalarDocsPublishProjectResponse, _>(
+            .send::<Box<crate::models::ScalarDocsPublishProjectResponse>, _>(
                 http::Method::POST,
                 &path,
                 &query,
@@ -1383,7 +1450,7 @@ impl ListProjectConfigRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::ScalarDocsListProjectConfigResponse, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -1403,6 +1470,16 @@ impl ListProjectConfigRequestBuilder {
     pub async fn send_with_response(
         self,
     ) -> Result<crate::client::Response<crate::models::ScalarDocsListProjectConfigResponse>, crate::error::Error> {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(
+        self,
+    ) -> Result<crate::client::Response<Box<crate::models::ScalarDocsListProjectConfigResponse>>, crate::error::Error>
+    {
         let path = format!("/v1/docs/{}/config", crate::http::path_param(&self.slug)?);
         let mut query: Vec<(String, String)> = Vec::new();
         if let Some(value) = &self.r#ref {
@@ -1418,7 +1495,7 @@ impl ListProjectConfigRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::ScalarDocsListProjectConfigResponse, _>(
+            .send::<Box<crate::models::ScalarDocsListProjectConfigResponse>, _>(
                 http::Method::GET,
                 &path,
                 &query,
@@ -1435,7 +1512,7 @@ impl ListProjectConfigRequestBuilder {
 pub struct UpdateProjectConfigRequestBuilder {
     client: crate::client::Scalar,
     slug: String,
-    body: crate::models::ScalarDocsUpdateProjectConfigBody,
+    body: Box<crate::models::ScalarDocsUpdateProjectConfigBody>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -1453,7 +1530,7 @@ impl UpdateProjectConfigRequestBuilder {
         Self {
             client,
             slug,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,
@@ -1529,7 +1606,7 @@ impl UpdateProjectConfigRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::ScalarDocsUpdateProjectConfigResponse, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -1550,6 +1627,16 @@ impl UpdateProjectConfigRequestBuilder {
         self,
     ) -> Result<crate::client::Response<crate::models::ScalarDocsUpdateProjectConfigResponse>, crate::error::Error>
     {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(
+        self,
+    ) -> Result<crate::client::Response<Box<crate::models::ScalarDocsUpdateProjectConfigResponse>>, crate::error::Error>
+    {
         let path = format!("/v1/docs/{}/config", crate::http::path_param(&self.slug)?);
         let query: Vec<(String, String)> = Vec::new();
         let mut headers: Vec<(String, String)> = Vec::new();
@@ -1565,7 +1652,7 @@ impl UpdateProjectConfigRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::ScalarDocsUpdateProjectConfigResponse, _>(
+            .send::<Box<crate::models::ScalarDocsUpdateProjectConfigResponse>, _>(
                 http::Method::PUT,
                 &path,
                 &query,
@@ -1662,7 +1749,7 @@ impl ListProjectDomainRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::ScalarDocsListProjectDomainResponse, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -1682,6 +1769,16 @@ impl ListProjectDomainRequestBuilder {
     pub async fn send_with_response(
         self,
     ) -> Result<crate::client::Response<crate::models::ScalarDocsListProjectDomainResponse>, crate::error::Error> {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(
+        self,
+    ) -> Result<crate::client::Response<Box<crate::models::ScalarDocsListProjectDomainResponse>>, crate::error::Error>
+    {
         let path = format!("/v1/docs/{}/domain", crate::http::path_param(&self.slug)?);
         let query: Vec<(String, String)> = Vec::new();
         let headers: Vec<(String, String)> = Vec::new();
@@ -1694,7 +1791,7 @@ impl ListProjectDomainRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::ScalarDocsListProjectDomainResponse, _>(
+            .send::<Box<crate::models::ScalarDocsListProjectDomainResponse>, _>(
                 http::Method::GET,
                 &path,
                 &query,
@@ -1791,7 +1888,7 @@ impl ListProjectDomainStatusRequestBuilder {
     /// - [`Error::Serde`](crate::error::Error::Serde) — the response body did not
     ///   match the generated model.
     pub async fn send(self) -> Result<crate::models::ScalarDocsListProjectDomainStatusResponse, crate::error::Error> {
-        self.send_with_response().await.map(|response| response.data)
+        self.send_boxed().await.map(|response| *response.data)
     }
 
     /// Sends the request and returns the decoded response together with its
@@ -1812,6 +1909,18 @@ impl ListProjectDomainStatusRequestBuilder {
         self,
     ) -> Result<crate::client::Response<crate::models::ScalarDocsListProjectDomainStatusResponse>, crate::error::Error>
     {
+        self.send_boxed().await.map(crate::client::Response::unbox)
+    }
+
+    // Decodes into a `Box` so the response crosses each future of the send path as a
+    // pointer: a debug build copies a by-value result frame to frame, which a wide
+    // model turns into an overflow of a 2 MiB thread.
+    async fn send_boxed(
+        self,
+    ) -> Result<
+        crate::client::Response<Box<crate::models::ScalarDocsListProjectDomainStatusResponse>>,
+        crate::error::Error,
+    > {
         let path = format!("/v1/docs/{}/domain/status", crate::http::path_param(&self.slug)?);
         let query: Vec<(String, String)> = Vec::new();
         let headers: Vec<(String, String)> = Vec::new();
@@ -1824,7 +1933,7 @@ impl ListProjectDomainStatusRequestBuilder {
             extra_body: self.extra_body,
         };
         self.client
-            .send::<crate::models::ScalarDocsListProjectDomainStatusResponse, _>(
+            .send::<Box<crate::models::ScalarDocsListProjectDomainStatusResponse>, _>(
                 http::Method::GET,
                 &path,
                 &query,

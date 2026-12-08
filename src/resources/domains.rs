@@ -28,7 +28,7 @@ impl DomainsResource {
 pub struct CreateRequestBuilder {
     client: crate::client::Scalar,
     slug: String,
-    body: crate::models::DomainsCreateBody,
+    body: Box<crate::models::DomainsCreateBody>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -42,7 +42,7 @@ impl CreateRequestBuilder {
         Self {
             client,
             slug,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,
@@ -160,7 +160,7 @@ impl CreateRequestBuilder {
 pub struct DeleteRequestBuilder {
     client: crate::client::Scalar,
     slug: String,
-    body: crate::models::DomainsDeleteBody,
+    body: Box<crate::models::DomainsDeleteBody>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -174,7 +174,7 @@ impl DeleteRequestBuilder {
         Self {
             client,
             slug,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,

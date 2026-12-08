@@ -141,6 +141,19 @@ pub struct Response<T> {
     pub data: T,
 }
 
+impl<T> Response<Box<T>> {
+    /// Moves the decoded value out of its box, keeping the status, headers and request id.
+    #[allow(dead_code)]
+    pub(crate) fn unbox(self) -> Response<T> {
+        Response {
+            status: self.status,
+            headers: self.headers,
+            request_id: self.request_id,
+            data: *self.data,
+        }
+    }
+}
+
 impl<T: std::fmt::Debug> std::fmt::Debug for Response<T> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Response")
@@ -500,10 +513,10 @@ impl ScalarBuilder {
     /// A body-read timeout is never retried: the server has already
     /// answered, so it fails straight through as a transport timeout —
     /// unlike a stalled header phase, which still
-    /// gets `max_retries` attempts. A buffered response's or a download's
-    /// stalled *error* body is cut off too, but still answers with the
-    /// status-carrying API error its headers announced, holding the bytes
-    /// that arrived with `truncated` set.
+    /// gets `max_retries` attempts. A buffered, streaming or download
+    /// response's stalled *error* body is cut off too, but still answers
+    /// with the status-carrying API error its headers announced, holding
+    /// the bytes that arrived with `truncated` set.
     ///
     /// Streamed response bodies (SSE, WebSocket) are never deadline-killed:
     /// they are framed incrementally and never take the buffered read path.
