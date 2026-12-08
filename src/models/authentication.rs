@@ -37,6 +37,12 @@ impl TeamSummary {
         self.image_uri = Some(value.into());
         self
     }
+
+    /// Sets `image_uri` in place; the `&mut self` form of `with_image_uri`.
+    pub fn set_image_uri(&mut self, value: impl Into<String>) -> &mut Self {
+        self.image_uri = Some(value.into());
+        self
+    }
 }
 
 /// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with `User::new` and the
@@ -90,6 +96,12 @@ impl User {
 
     /// Sets `theme`, which `new` leaves unset.
     pub fn with_theme(mut self, value: impl Into<String>) -> Self {
+        self.theme = Some(value.into());
+        self
+    }
+
+    /// Sets `theme` in place; the `&mut self` form of `with_theme`.
+    pub fn set_theme(&mut self, value: impl Into<String>) -> &mut Self {
         self.theme = Some(value.into());
         self
     }

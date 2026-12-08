@@ -35,4 +35,11 @@ impl VersionsCreateBody {
         self.api_version = Some(value);
         self
     }
+
+    /// Sets `api_version` in place; the `&mut self` form of `with_api_version`.
+    #[deprecated]
+    pub fn set_api_version(&mut self, value: serde_json::Value) -> &mut Self {
+        self.api_version = Some(value);
+        self
+    }
 }

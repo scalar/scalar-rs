@@ -32,7 +32,7 @@ impl InvitesResource {
 #[must_use = "a request builder does nothing until `.send().await` is called"]
 pub struct MemberRequestBuilder {
     client: crate::client::Scalar,
-    body: crate::models::InvitesMemberBody,
+    body: Box<crate::models::InvitesMemberBody>,
     idempotency_key: Option<String>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -45,7 +45,7 @@ impl MemberRequestBuilder {
     fn new(client: crate::client::Scalar, body: crate::models::InvitesMemberBody) -> Self {
         Self {
             client,
-            body,
+            body: Box::new(body),
             idempotency_key: None,
             timeout: None,
             max_retries: None,
