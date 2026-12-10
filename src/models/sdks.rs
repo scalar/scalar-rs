@@ -174,8 +174,20 @@ impl SdksCreateBody {
         self
     }
 
+    /// Sets `languages` in place; the `&mut self` form of `with_languages`.
+    pub fn set_languages(&mut self, value: Vec<SdksCreateBodyLanguage>) -> &mut Self {
+        self.languages = Some(value);
+        self
+    }
+
     /// Sets `title`, which `new` leaves unset.
     pub fn with_title(mut self, value: impl Into<String>) -> Self {
+        self.title = Some(value.into());
+        self
+    }
+
+    /// Sets `title` in place; the `&mut self` form of `with_title`.
+    pub fn set_title(&mut self, value: impl Into<String>) -> &mut Self {
         self.title = Some(value.into());
         self
     }
@@ -186,14 +198,32 @@ impl SdksCreateBody {
         self
     }
 
+    /// Sets `slug` in place; the `&mut self` form of `with_slug`.
+    pub fn set_slug(&mut self, value: impl Into<String>) -> &mut Self {
+        self.slug = Some(value.into());
+        self
+    }
+
     /// Sets `class_name`, which `new` leaves unset.
     pub fn with_class_name(mut self, value: impl Into<String>) -> Self {
         self.class_name = Some(value.into());
         self
     }
 
+    /// Sets `class_name` in place; the `&mut self` form of `with_class_name`.
+    pub fn set_class_name(&mut self, value: impl Into<String>) -> &mut Self {
+        self.class_name = Some(value.into());
+        self
+    }
+
     /// Sets `config`, which `new` leaves unset.
     pub fn with_config(mut self, value: impl Into<String>) -> Self {
+        self.config = Some(value.into());
+        self
+    }
+
+    /// Sets `config` in place; the `&mut self` form of `with_config`.
+    pub fn set_config(&mut self, value: impl Into<String>) -> &mut Self {
         self.config = Some(value.into());
         self
     }
@@ -310,6 +340,7 @@ pub struct SdksUpdateBody {
     )]
     pub api_uid: Option<Option<String>>,
     /// Removed. A request that carries it is refused with a 400.
+    #[deprecated]
     #[serde(rename = "apiVersion", default, skip_serializing_if = "Option::is_none")]
     pub api_version: Option<serde_json::Value>,
 }
@@ -336,8 +367,20 @@ impl SdksUpdateBody {
         self
     }
 
+    /// Sets `title` in place; the `&mut self` form of `with_title`.
+    pub fn set_title(&mut self, value: impl Into<String>) -> &mut Self {
+        self.title = Some(value.into());
+        self
+    }
+
     /// Sets `slug`, which `new` leaves unset.
     pub fn with_slug(mut self, value: impl Into<String>) -> Self {
+        self.slug = Some(value.into());
+        self
+    }
+
+    /// Sets `slug` in place; the `&mut self` form of `with_slug`.
+    pub fn set_slug(&mut self, value: impl Into<String>) -> &mut Self {
         self.slug = Some(value.into());
         self
     }
@@ -348,8 +391,20 @@ impl SdksUpdateBody {
         self
     }
 
+    /// Sets `is_private` in place; the `&mut self` form of `with_is_private`.
+    pub fn set_is_private(&mut self, value: bool) -> &mut Self {
+        self.is_private = Some(value);
+        self
+    }
+
     /// Sets `config`, which `new` leaves unset.
     pub fn with_config(mut self, value: impl Into<String>) -> Self {
+        self.config = Some(value.into());
+        self
+    }
+
+    /// Sets `config` in place; the `&mut self` form of `with_config`.
+    pub fn set_config(&mut self, value: impl Into<String>) -> &mut Self {
         self.config = Some(value.into());
         self
     }
@@ -362,8 +417,24 @@ impl SdksUpdateBody {
         self
     }
 
+    /// Sets `api_uid` in place; the `&mut self` form of `with_api_uid`.
+    ///
+    /// To send an explicit `null` instead, assign `api_uid = Some(None)` on the built value.
+    pub fn set_api_uid(&mut self, value: impl Into<String>) -> &mut Self {
+        self.api_uid = Some(Some(value.into()));
+        self
+    }
+
     /// Sets `api_version`, which `new` leaves unset.
+    #[deprecated]
     pub fn with_api_version(mut self, value: serde_json::Value) -> Self {
+        self.api_version = Some(value);
+        self
+    }
+
+    /// Sets `api_version` in place; the `&mut self` form of `with_api_version`.
+    #[deprecated]
+    pub fn set_api_version(&mut self, value: serde_json::Value) -> &mut Self {
         self.api_version = Some(value);
         self
     }
@@ -421,14 +492,32 @@ impl SdksBuildBody {
         self
     }
 
+    /// Sets `version` in place; the `&mut self` form of `with_version`.
+    pub fn set_version(&mut self, value: impl Into<String>) -> &mut Self {
+        self.version = Some(value.into());
+        self
+    }
+
     /// Sets `custom_code_ref`, which `new` leaves unset.
     pub fn with_custom_code_ref(mut self, value: impl Into<String>) -> Self {
         self.custom_code_ref = Some(value.into());
         self
     }
 
+    /// Sets `custom_code_ref` in place; the `&mut self` form of `with_custom_code_ref`.
+    pub fn set_custom_code_ref(&mut self, value: impl Into<String>) -> &mut Self {
+        self.custom_code_ref = Some(value.into());
+        self
+    }
+
     /// Sets `languages`, which `new` leaves unset.
     pub fn with_languages(mut self, value: Vec<SdksBuildBodyLanguage>) -> Self {
+        self.languages = Some(value);
+        self
+    }
+
+    /// Sets `languages` in place; the `&mut self` form of `with_languages`.
+    pub fn set_languages(&mut self, value: Vec<SdksBuildBodyLanguage>) -> &mut Self {
         self.languages = Some(value);
         self
     }

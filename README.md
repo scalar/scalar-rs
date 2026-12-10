@@ -4,13 +4,38 @@ This library provides convenient access to the Scalar REST API from asynchronous
 
 The full API of this library can be found in [api.md](./api.md).
 
+<br />
+
+## Contents
+
+- [Installation](#installation)
+- [Usage](#usage)
+- [API Reference](./api.md)
+- [Authentication](#authentication)
+- [Errors](#errors)
+- [Client Options](#client-options)
+- [Request Options](#request-options)
+- [Retries and Timeouts](#retries-and-timeouts)
+- [Raw responses](#raw-responses)
+- [Logging](#logging)
+- [Requirements](#requirements)
+- [Bring your own HTTP client](#bring-your-own-http-client)
+- [Testing with MockTransport](#testing-with-mocktransport)
+- [Cargo features](#cargo-features)
+- [Minimum supported Rust version](#minimum-supported-rust-version)
+- [Platform notes](#platform-notes)
+- [Reusing the client](#reusing-the-client)
+- [Untrusted input](#untrusted-input)
+
+<br />
+
 ## Installation
 
 Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-scalar-rs = "0.5.0" # x-release-please-version
+scalar-rs = "0.6.0" # x-release-please-version
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
 
@@ -21,10 +46,9 @@ cargo add scalar-rs
 cargo add tokio --features rt-multi-thread,macros
 ```
 
-## Usage
+<br />
 
-The client is asynchronous, with `reqwest` as the default HTTP backend
-(swappable — see "Bring your own HTTP client" below):
+## Usage
 
 ```rust,ignore
 use scalar_rs::*;
@@ -41,6 +65,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
+The client is asynchronous, with `reqwest` as the default HTTP backend
+(swappable — see "Bring your own HTTP client" below).
 Every operation returns a request builder; set optional parameters fluently
 and finish with `.send().await`.
 
@@ -62,15 +88,29 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
+The examples in the following sections assume a `client` configured as shown above.
+
+See the [API reference](./api.md) for every available operation.
+
+<br />
+
 ## Authentication
 
-Credentials can be set on the builder or read from the environment by
-`from_env`:
+Credentials can be set on the builder or read from the environment by `from_env`:
 
-- `bearer_auth` — environment variable `BEARER_AUTH`
-- `o_auth2` — environment variable `SCALAR_OAUTH_TOKEN`
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `bearer_auth` | `impl Into<String>` | - | Sets the bearer token sent in the Authorization header. Read from `BEARER_AUTH` by `from_env`. |
+| `o_auth2` | `impl Into<String>` | - | Authorization code with PKCE (S256), for apps acting on behalf of a Scalar user. Each scope implies the weaker ones. Read from `SCALAR_OAUTH_TOKEN` by `from_env`. |
 
-## Error handling
+Declared schemes:
+
+- `BearerAuth` bearer token
+- `OAuth2` OAuth2/OpenID Connect
+
+<br />
+
+## Errors
 
 Fallible operations return [`Error`]. Match on the
 result of `send().await` to distinguish API errors (with status and decoded
@@ -103,6 +143,115 @@ body that was not JSON — nothing about a failed response is discarded.
 above), and `Other` for any other status. It is non-exhaustive, so a match
 on it needs a `_` arm. `Error::status()` returns the status of an API failure
 and `None` for every other kind of error.
+
+Documented error statuses: `400`, `401`, `403`, `404`, `422`, `500`.
+
+<br />
+
+## Client Options
+
+Configure the generated client by setting any of these options when you create it.
+
+```rust,ignore
+use std::time::Duration;
+
+let client = Scalar::builder()
+    .timeout(Duration::from_secs(20))
+    .max_retries(5)
+    .default_header("X-Request-Source", "docs")
+    .build()?;
+```
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `base_url` | `impl Into<String>` | - | The base URL every request is sent to. Read from `SCALAR_BASE_URL` by `from_env`. |
+| `environment` | `Environment` | - | Selects one of the named environments the API declares, setting the base URL. |
+| `timeout` | `std::time::Duration` | `60 s` | Deadline for each attempt, up to the response headers, and again for a buffered body. |
+| `max_retries` | `u32` | `2` | How many times a temporary failure is retried. |
+| `max_response_size` | `usize` | `64 MiB` | Cap on a buffered response body; a stream is exempt, and so is a download not read with `bytes()`. |
+| `default_header` | `(impl Into<String>, impl Into<String>)` | - | A header sent with every request; a per-request header of the same name replaces it. |
+| `transport` | `impl Transport` | - | The HTTP backend; see Bring your own HTTP client. |
+| `sleeper` | `impl Sleep` | - | The timer used for retry backoff and deadlines. |
+
+<br />
+
+## Request Options
+
+Every request builder takes these setters for one call, except a WebSocket builder, and except where the operation has a parameter or multipart part of the same name.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `timeout` | `std::time::Duration` | - | Overrides the client's deadline for this request. |
+| `max_retries` | `u32` | - | Overrides the client's retry count for this request. |
+| `extra_header` | `(impl Into<String>, impl Into<String>)` | - | Sends a header the SDK does not model, last, replacing the default, operation and credential headers of the same name. |
+| `extra_query` | `(impl Into<String>, impl Into<String>)` | - | Appends a query parameter after the operation's own. |
+| `extra_body` | `(impl Into<String>, impl Into<serde_json::Value>)` | - | Sets a field on a JSON or form object body, or sends it as the whole body of a request with none; any other body fails with `Error::Config`. |
+| `idempotency_key` | `impl Into<String>` | - | Sends an idempotency key, so the server can tell a retried request from a new one. Mutating requests only. |
+
+<br />
+
+## Retries and Timeouts
+
+Generated clients support request timeouts and retry temporary failures such as network errors, 408, 409, 429, and 5xx responses. Retry delays honor `Retry-After` headers when present. Tune the retry and timeout client options shown above, or override them per request.
+
+<br />
+
+## Raw responses
+
+A request builder that sends one request and decodes its body also offers
+`send_with_response()`. It returns a [`client::Response`] with the decoded
+`data` and the response `status`, `headers`, and server-assigned
+`request_id`, the same fields an `ApiError` carries when the request fails:
+
+```rust,ignore
+let response = client.registry().list_all_api_documents().send_with_response().await?;
+println!("status {}", response.status);
+if let Some(remaining) = response.headers.get("x-ratelimit-remaining") {
+    println!("requests remaining: {remaining:?}");
+}
+let data = response.data;
+```
+
+`send()` makes the same request and returns only `data`.
+
+<br />
+
+## Logging
+
+### Tracing
+
+The `tracing` feature (off by default — enabling it is the only way this
+crate pulls in the `tracing` dependency) instruments the request runtime
+with `debug`-level events: each request attempt, each retry decision and the
+delay it chose, the terminal outcome, and response decode failures. A
+credential the client could not obtain — a failed OAuth token exchange that
+another configured credential covered for — is reported at `warn`.
+
+```sh
+cargo add scalar-rs --features tracing
+```
+
+This crate emits events only and never installs a subscriber — your binary
+does that, e.g. with `tracing-subscriber`:
+
+```sh
+RUST_LOG=scalar_rs=debug cargo run
+```
+
+Credentials never reach an event: a URL is logged with its userinfo and
+credential query values masked as `***`, header values and names are never
+logged, and request/response
+bodies are never logged (a failed decode reports the status and an error
+class only). Event targets, messages, and field names are diagnostics rather
+than API, and may change in any release.
+
+<br />
+
+## Requirements
+
+- Rust 1.85 or newer (edition 2024); see Minimum supported Rust version.
+
+<br />
 
 ## Bring your own HTTP client
 
@@ -150,6 +299,10 @@ A complete hyper-backed transport ships
 in [`examples/byo_transport_hyper.rs`](./examples/byo_transport_hyper.rs).
 Retries, deadlines, auth, and decoding stay in the SDK runtime, so a custom
 transport only moves one request and classifies its failures.
+It must return a 3xx response as is rather than follow it: the SDK follows
+redirects itself, dropping credentials when one leaves the origin.
+
+<br />
 
 ## Testing with MockTransport
 
@@ -182,31 +335,7 @@ with an empty queue panics, so an unexpected extra request fails loudly.
 
 A complete, network-free round-trip ships in [`examples/mock_transport.rs`](./examples/mock_transport.rs).
 
-## Tracing
-
-The `tracing` feature (off by default — enabling it is the only way this
-crate pulls in the `tracing` dependency) instruments the request runtime
-with `debug`-level events: each request attempt, each retry decision and the
-delay it chose, the terminal outcome, and response decode failures. A
-credential the client could not obtain — a failed OAuth token exchange that
-another configured credential covered for — is reported at `warn`.
-
-```sh
-cargo add scalar-rs --features tracing
-```
-
-This crate emits events only and never installs a subscriber — your binary
-does that, e.g. with `tracing-subscriber`:
-
-```sh
-RUST_LOG=scalar_rs=debug cargo run
-```
-
-Credentials never reach an event: URLs are logged with their query string
-redacted, header values and names are never logged, and request/response
-bodies are never logged (a failed decode reports the status and an error
-class only). Event targets, messages, and field names are diagnostics rather
-than API, and may change in any release.
+<br />
 
 ## Cargo features
 
@@ -225,12 +354,16 @@ Features are additive: no combination is rejected, and none changes the
 behavior of another. Dropping the defaults yields a `reqwest`-free crate for
 a bring-your-own-transport build.
 
+<br />
+
 ## Minimum supported Rust version
 
 The MSRV is Rust 1.85. Raising it is a minor version change, never a
 patch: a patch release will always build on the MSRV declared by the minor
 series it belongs to. `rust-version` in `Cargo.toml` is the machine-readable
 form of the same promise, so Cargo's resolver honors it automatically.
+
+<br />
 
 ## Platform notes
 
@@ -243,6 +376,8 @@ instead:
 cargo add scalar-rs --no-default-features --features reqwest,native-tls
 ```
 
+<br />
+
 ## Reusing the client
 
 Construct one `Scalar` and share it for the lifetime of your
@@ -251,19 +386,27 @@ clone shares one transport — and therefore one connection pool, one cached
 access token, and one set of default headers. Building a client per request
 silently gives up connection reuse and re-runs any token exchange.
 
+<br />
+
 ## Untrusted input
 
 Response bodies are untrusted, so the runtime bounds them by default:
 
 - Buffered response bodies are capped at 64 MiB (`max_response_size`), which
   bounds memory against a hostile or misconfigured server. Streaming responses
-  are consumed incrementally and are exempt.
+  are consumed incrementally and are exempt, and so is a binary download read
+  with `bytes_stream()` or `write_to()`; collecting one with `bytes()` keeps
+  the cap.
 - Each attempt carries a 60-second deadline unless one is set explicitly; it
   covers request-body upload through response headers, and every retry gets a
   fresh one. Reading a *buffered* response body is bounded the same way, so a
   server that sends headers and then stalls cannot hang the call. The default
-  skips streamed and multipart uploads and the body of a binary download, and
-  streaming responses are always exempt.
+  skips streamed and multipart uploads and the body of a binary download (a
+  timeout you set bounds that body across all of its reads), and streaming
+  responses are always exempt once they start. The error body of a buffered,
+  streaming or binary-download response always gets the deadline: one that
+  stalls is cut short, and the call still returns `Error::Api` with the bytes
+  that arrived and `truncated` set.
 - Redirects (301, 302, 303, 307, 308) are followed by the client, not the
   HTTP backend, at most 20 per request. A redirect to another origin (scheme,
   host, or port) drops `Authorization`, `Cookie`, `Proxy-Authorization`, and
@@ -277,9 +420,10 @@ Response bodies are untrusted, so the runtime bounds them by default:
   `..`, is refused with `Error::Config` before anything is sent, and so is a
   `.` or `..` segment that parameters sharing it form: each would address a
   different endpoint on the same host.
-- Header values are never logged, URLs are logged with their query string
-  redacted, and request/response bodies are never logged.
+- Header values are never logged, and request/response bodies are never
+  logged. A URL in a log line, a `Debug` rendering or an error message prints
+  its userinfo and credential query values (the API key, `access_token`,
+  `X-Amz-Signature` and the like) masked as `***`; the rest of the query is
+  kept. The URL a method returns keeps its real value.
 
-## API reference
-
-See [`api.md`](./api.md) for the full list of resources and operations.
+Powered by Scalar.

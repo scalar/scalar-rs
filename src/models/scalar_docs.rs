@@ -20,6 +20,8 @@ pub struct GithubProject {
     pub name: String,
     #[serde(rename = "activeDeployment", default)]
     pub active_deployment: Option<ActiveDeployment>,
+    #[serde(rename = "privacyRevision", default, skip_serializing_if = "Option::is_none")]
+    pub privacy_revision: Option<String>,
     #[serde(rename = "lastPublished", default)]
     pub last_published: Option<i64>,
     #[serde(rename = "lastPublishedUid", default)]
@@ -49,6 +51,8 @@ pub struct GithubProject {
     pub chat_insights_enabled: bool,
     #[serde(rename = "accessGroups")]
     pub access_groups: serde_json::Value,
+    #[serde(rename = "signInExpirySeconds", default, skip_serializing_if = "Option::is_none")]
+    pub sign_in_expiry_seconds: Option<i64>,
     pub slug: String,
     #[serde(rename = "publishStatus")]
     pub publish_status: String,
@@ -65,7 +69,7 @@ impl GithubProject {
     /// argument, which is a breaking change either way.
     ///
     /// Set an optional field with its `with_*` setter:
-    /// `GithubProject::new(…).with_user_info_hook_secret_uid(…)`.
+    /// `GithubProject::new(…).with_privacy_revision(…)`.
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         uid: impl Into<String>,
@@ -93,6 +97,7 @@ impl GithubProject {
             updated_at,
             name: name.into(),
             active_deployment,
+            privacy_revision: None,
             last_published,
             last_published_uid,
             login_portal_uid: login_portal_uid.into(),
@@ -105,6 +110,7 @@ impl GithubProject {
             analytics_enabled,
             chat_insights_enabled,
             access_groups,
+            sign_in_expiry_seconds: None,
             slug: slug.into(),
             publish_status: publish_status.into(),
             publish_message: publish_message.into(),
@@ -112,8 +118,26 @@ impl GithubProject {
         }
     }
 
+    /// Sets `privacy_revision`, which `new` leaves unset.
+    pub fn with_privacy_revision(mut self, value: impl Into<String>) -> Self {
+        self.privacy_revision = Some(value.into());
+        self
+    }
+
+    /// Sets `privacy_revision` in place; the `&mut self` form of `with_privacy_revision`.
+    pub fn set_privacy_revision(&mut self, value: impl Into<String>) -> &mut Self {
+        self.privacy_revision = Some(value.into());
+        self
+    }
+
     /// Sets `user_info_hook_secret_uid`, which `new` leaves unset.
     pub fn with_user_info_hook_secret_uid(mut self, value: impl Into<String>) -> Self {
+        self.user_info_hook_secret_uid = Some(value.into());
+        self
+    }
+
+    /// Sets `user_info_hook_secret_uid` in place; the `&mut self` form of `with_user_info_hook_secret_uid`.
+    pub fn set_user_info_hook_secret_uid(&mut self, value: impl Into<String>) -> &mut Self {
         self.user_info_hook_secret_uid = Some(value.into());
         self
     }
@@ -124,8 +148,32 @@ impl GithubProject {
         self
     }
 
+    /// Sets `typesense_id` in place; the `&mut self` form of `with_typesense_id`.
+    pub fn set_typesense_id(&mut self, value: f64) -> &mut Self {
+        self.typesense_id = Some(value);
+        self
+    }
+
+    /// Sets `sign_in_expiry_seconds`, which `new` leaves unset.
+    pub fn with_sign_in_expiry_seconds(mut self, value: i64) -> Self {
+        self.sign_in_expiry_seconds = Some(value);
+        self
+    }
+
+    /// Sets `sign_in_expiry_seconds` in place; the `&mut self` form of `with_sign_in_expiry_seconds`.
+    pub fn set_sign_in_expiry_seconds(&mut self, value: i64) -> &mut Self {
+        self.sign_in_expiry_seconds = Some(value);
+        self
+    }
+
     /// Sets `repository`, which `new` leaves unset.
     pub fn with_repository(mut self, value: GithubProjectRepository) -> Self {
+        self.repository = Some(value);
+        self
+    }
+
+    /// Sets `repository` in place; the `&mut self` form of `with_repository`.
+    pub fn set_repository(&mut self, value: GithubProjectRepository) -> &mut Self {
         self.repository = Some(value);
         self
     }
@@ -140,6 +188,8 @@ pub struct ActiveDeployment {
     pub domain: String,
     #[serde(rename = "publishedAt")]
     pub published_at: i64,
+    #[serde(rename = "searchForAgentsEnabled", default, skip_serializing_if = "Option::is_none")]
+    pub search_for_agents_enabled: Option<bool>,
 }
 
 impl ActiveDeployment {
@@ -147,12 +197,28 @@ impl ActiveDeployment {
     ///
     /// The arguments follow the order the API declares these fields in. A required field the API adds is a new
     /// argument, which is a breaking change either way.
+    ///
+    /// Set an optional field with its `with_*` setter:
+    /// `ActiveDeployment::new(uid, domain, published_at).with_search_for_agents_enabled(…)`.
     pub fn new(uid: impl Into<String>, domain: impl Into<String>, published_at: i64) -> Self {
         Self {
             uid: uid.into(),
             domain: domain.into(),
             published_at,
+            search_for_agents_enabled: None,
         }
+    }
+
+    /// Sets `search_for_agents_enabled`, which `new` leaves unset.
+    pub fn with_search_for_agents_enabled(mut self, value: bool) -> Self {
+        self.search_for_agents_enabled = Some(value);
+        self
+    }
+
+    /// Sets `search_for_agents_enabled` in place; the `&mut self` form of `with_search_for_agents_enabled`.
+    pub fn set_search_for_agents_enabled(&mut self, value: bool) -> &mut Self {
+        self.search_for_agents_enabled = Some(value);
+        self
     }
 }
 
@@ -339,6 +405,12 @@ impl ScalarDocsCreateGuideBody {
         self.slug = Some(value.into());
         self
     }
+
+    /// Sets `slug` in place; the `&mut self` form of `with_slug`.
+    pub fn set_slug(&mut self, value: impl Into<String>) -> &mut Self {
+        self.slug = Some(value.into());
+        self
+    }
 }
 
 /// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with
@@ -399,6 +471,8 @@ pub struct ScalarDocsCreateProjectBody {
     pub github_repository: Option<ScalarDocsCreateProjectBodyGithubRepository>,
     #[serde(rename = "bitbucketRepository", default, skip_serializing_if = "Option::is_none")]
     pub bitbucket_repository: Option<ScalarDocsCreateProjectBodyBitbucketRepository>,
+    #[serde(rename = "gitlabRepository", default, skip_serializing_if = "Option::is_none")]
+    pub gitlab_repository: Option<ScalarDocsCreateProjectBodyGitlabRepository>,
 }
 
 impl ScalarDocsCreateProjectBody {
@@ -418,11 +492,18 @@ impl ScalarDocsCreateProjectBody {
             provider,
             github_repository: None,
             bitbucket_repository: None,
+            gitlab_repository: None,
         }
     }
 
     /// Sets `slug`, which `new` leaves unset.
     pub fn with_slug(mut self, value: impl Into<String>) -> Self {
+        self.slug = Some(value.into());
+        self
+    }
+
+    /// Sets `slug` in place; the `&mut self` form of `with_slug`.
+    pub fn set_slug(&mut self, value: impl Into<String>) -> &mut Self {
         self.slug = Some(value.into());
         self
     }
@@ -433,8 +514,20 @@ impl ScalarDocsCreateProjectBody {
         self
     }
 
+    /// Sets `is_private` in place; the `&mut self` form of `with_is_private`.
+    pub fn set_is_private(&mut self, value: bool) -> &mut Self {
+        self.is_private = Some(value);
+        self
+    }
+
     /// Sets `blank`, which `new` leaves unset.
     pub fn with_blank(mut self, value: bool) -> Self {
+        self.blank = Some(value);
+        self
+    }
+
+    /// Sets `blank` in place; the `&mut self` form of `with_blank`.
+    pub fn set_blank(&mut self, value: bool) -> &mut Self {
         self.blank = Some(value);
         self
     }
@@ -445,9 +538,33 @@ impl ScalarDocsCreateProjectBody {
         self
     }
 
+    /// Sets `github_repository` in place; the `&mut self` form of `with_github_repository`.
+    pub fn set_github_repository(&mut self, value: ScalarDocsCreateProjectBodyGithubRepository) -> &mut Self {
+        self.github_repository = Some(value);
+        self
+    }
+
     /// Sets `bitbucket_repository`, which `new` leaves unset.
     pub fn with_bitbucket_repository(mut self, value: ScalarDocsCreateProjectBodyBitbucketRepository) -> Self {
         self.bitbucket_repository = Some(value);
+        self
+    }
+
+    /// Sets `bitbucket_repository` in place; the `&mut self` form of `with_bitbucket_repository`.
+    pub fn set_bitbucket_repository(&mut self, value: ScalarDocsCreateProjectBodyBitbucketRepository) -> &mut Self {
+        self.bitbucket_repository = Some(value);
+        self
+    }
+
+    /// Sets `gitlab_repository`, which `new` leaves unset.
+    pub fn with_gitlab_repository(mut self, value: ScalarDocsCreateProjectBodyGitlabRepository) -> Self {
+        self.gitlab_repository = Some(value);
+        self
+    }
+
+    /// Sets `gitlab_repository` in place; the `&mut self` form of `with_gitlab_repository`.
+    pub fn set_gitlab_repository(&mut self, value: ScalarDocsCreateProjectBodyGitlabRepository) -> &mut Self {
+        self.gitlab_repository = Some(value);
         self
     }
 }
@@ -465,6 +582,8 @@ pub enum ScalarDocsCreateProjectBodyProvider {
     Github,
     #[serde(rename = "bitbucket")]
     Bitbucket,
+    #[serde(rename = "gitlab")]
+    Gitlab,
     /// A value not known to this version of the SDK, preserved verbatim.
     #[serde(untagged)]
     Unknown(String),
@@ -477,6 +596,7 @@ impl ScalarDocsCreateProjectBodyProvider {
             Self::Forgejo => "forgejo",
             Self::Github => "github",
             Self::Bitbucket => "bitbucket",
+            Self::Gitlab => "gitlab",
             Self::Unknown(value) => value,
         }
     }
@@ -494,6 +614,7 @@ impl From<&str> for ScalarDocsCreateProjectBodyProvider {
             "forgejo" => Self::Forgejo,
             "github" => Self::Github,
             "bitbucket" => Self::Bitbucket,
+            "gitlab" => Self::Gitlab,
             other => Self::Unknown(other.to_owned()),
         }
     }
@@ -552,6 +673,23 @@ impl ScalarDocsCreateProjectBodyBitbucketRepository {
 }
 
 /// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with
+/// `ScalarDocsCreateProjectBodyGitlabRepository::new` and the `with_*` setters rather than a struct literal. Fields
+/// stay public for reading.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ScalarDocsCreateProjectBodyGitlabRepository {
+    pub id: i64,
+}
+
+impl ScalarDocsCreateProjectBodyGitlabRepository {
+    /// Creates a new `ScalarDocsCreateProjectBodyGitlabRepository` from its required fields, leaving every optional one
+    /// unset.
+    pub fn new(id: i64) -> Self {
+        Self { id }
+    }
+}
+
+/// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with
 /// `ScalarDocsUpdateProjectBody::new` and the `with_*` setters rather than a struct literal. Fields stay public for
 /// reading.
 ///
@@ -599,8 +737,20 @@ impl ScalarDocsUpdateProjectBody {
         self
     }
 
+    /// Sets `name` in place; the `&mut self` form of `with_name`.
+    pub fn set_name(&mut self, value: impl Into<String>) -> &mut Self {
+        self.name = Some(value.into());
+        self
+    }
+
     /// Sets `is_private`, which `new` leaves unset.
     pub fn with_is_private(mut self, value: bool) -> Self {
+        self.is_private = Some(value);
+        self
+    }
+
+    /// Sets `is_private` in place; the `&mut self` form of `with_is_private`.
+    pub fn set_is_private(&mut self, value: bool) -> &mut Self {
         self.is_private = Some(value);
         self
     }
@@ -611,8 +761,20 @@ impl ScalarDocsUpdateProjectBody {
         self
     }
 
+    /// Sets `access_groups` in place; the `&mut self` form of `with_access_groups`.
+    pub fn set_access_groups(&mut self, value: Vec<String>) -> &mut Self {
+        self.access_groups = Some(value);
+        self
+    }
+
     /// Sets `login_portal_uid`, which `new` leaves unset.
     pub fn with_login_portal_uid(mut self, value: ScalarDocsUpdateProjectBodyLoginPortalUid) -> Self {
+        self.login_portal_uid = Some(value);
+        self
+    }
+
+    /// Sets `login_portal_uid` in place; the `&mut self` form of `with_login_portal_uid`.
+    pub fn set_login_portal_uid(&mut self, value: ScalarDocsUpdateProjectBodyLoginPortalUid) -> &mut Self {
         self.login_portal_uid = Some(value);
         self
     }
@@ -623,14 +785,32 @@ impl ScalarDocsUpdateProjectBody {
         self
     }
 
+    /// Sets `active_theme_id` in place; the `&mut self` form of `with_active_theme_id`.
+    pub fn set_active_theme_id(&mut self, value: impl Into<String>) -> &mut Self {
+        self.active_theme_id = Some(value.into());
+        self
+    }
+
     /// Sets `agent_enabled`, which `new` leaves unset.
     pub fn with_agent_enabled(mut self, value: bool) -> Self {
         self.agent_enabled = Some(value);
         self
     }
 
+    /// Sets `agent_enabled` in place; the `&mut self` form of `with_agent_enabled`.
+    pub fn set_agent_enabled(&mut self, value: bool) -> &mut Self {
+        self.agent_enabled = Some(value);
+        self
+    }
+
     /// Sets `analytics_enabled`, which `new` leaves unset.
     pub fn with_analytics_enabled(mut self, value: bool) -> Self {
+        self.analytics_enabled = Some(value);
+        self
+    }
+
+    /// Sets `analytics_enabled` in place; the `&mut self` form of `with_analytics_enabled`.
+    pub fn set_analytics_enabled(&mut self, value: bool) -> &mut Self {
         self.analytics_enabled = Some(value);
         self
     }
@@ -680,7 +860,7 @@ impl ScalarDocsPublishProjectResponse {
 #[non_exhaustive]
 pub struct ScalarDocsPublishProjectBody {
     #[serde(rename = "commitSha", default, skip_serializing_if = "Option::is_none")]
-    pub commit_sha: Option<String>,
+    pub commit_sha: Option<ScalarDocsPublishProjectBodyCommitSha>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub preview: Option<bool>,
     #[serde(rename = "configPath", default, skip_serializing_if = "Option::is_none")]
@@ -701,8 +881,14 @@ impl ScalarDocsPublishProjectBody {
     }
 
     /// Sets `commit_sha`, which `new` leaves unset.
-    pub fn with_commit_sha(mut self, value: impl Into<String>) -> Self {
-        self.commit_sha = Some(value.into());
+    pub fn with_commit_sha(mut self, value: ScalarDocsPublishProjectBodyCommitSha) -> Self {
+        self.commit_sha = Some(value);
+        self
+    }
+
+    /// Sets `commit_sha` in place; the `&mut self` form of `with_commit_sha`.
+    pub fn set_commit_sha(&mut self, value: ScalarDocsPublishProjectBodyCommitSha) -> &mut Self {
+        self.commit_sha = Some(value);
         self
     }
 
@@ -712,11 +898,38 @@ impl ScalarDocsPublishProjectBody {
         self
     }
 
+    /// Sets `preview` in place; the `&mut self` form of `with_preview`.
+    pub fn set_preview(&mut self, value: bool) -> &mut Self {
+        self.preview = Some(value);
+        self
+    }
+
     /// Sets `config_path`, which `new` leaves unset.
     pub fn with_config_path(mut self, value: impl Into<String>) -> Self {
         self.config_path = Some(value.into());
         self
     }
+
+    /// Sets `config_path` in place; the `&mut self` form of `with_config_path`.
+    pub fn set_config_path(&mut self, value: impl Into<String>) -> &mut Self {
+        self.config_path = Some(value.into());
+        self
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+#[non_exhaustive]
+pub enum ScalarDocsPublishProjectBodyCommitSha {
+    Variant1(String),
+    Variant2(String),
+    /// A variant not recognized by this version of the SDK, preserved verbatim.
+    ///
+    /// Match the specific variants first. Matching this one directly is an
+    /// anti-pattern: that arm silently stops matching once a future SDK
+    /// release adds the real variant.
+    #[serde(untagged)]
+    Unknown(serde_json::Value),
 }
 
 /// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with
@@ -818,8 +1031,20 @@ impl ScalarDocsUpdateProjectConfigBody {
         self
     }
 
+    /// Sets `ref` in place; the `&mut self` form of `with_ref`.
+    pub fn set_ref(&mut self, value: impl Into<String>) -> &mut Self {
+        self.r#ref = Some(value.into());
+        self
+    }
+
     /// Sets `base_token`, which `new` leaves unset.
     pub fn with_base_token(mut self, value: impl Into<String>) -> Self {
+        self.base_token = Some(value.into());
+        self
+    }
+
+    /// Sets `base_token` in place; the `&mut self` form of `with_base_token`.
+    pub fn set_base_token(&mut self, value: impl Into<String>) -> &mut Self {
         self.base_token = Some(value.into());
         self
     }
@@ -830,8 +1055,20 @@ impl ScalarDocsUpdateProjectConfigBody {
         self
     }
 
+    /// Sets `message` in place; the `&mut self` form of `with_message`.
+    pub fn set_message(&mut self, value: impl Into<String>) -> &mut Self {
+        self.message = Some(value.into());
+        self
+    }
+
     /// Sets `path`, which `new` leaves unset.
     pub fn with_path(mut self, value: impl Into<String>) -> Self {
+        self.path = Some(value.into());
+        self
+    }
+
+    /// Sets `path` in place; the `&mut self` form of `with_path`.
+    pub fn set_path(&mut self, value: impl Into<String>) -> &mut Self {
         self.path = Some(value.into());
         self
     }
