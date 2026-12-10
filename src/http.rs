@@ -87,7 +87,7 @@ const RETRY_AFTER_CEILING: Duration = Duration::from_secs(60);
 /// # Redaction
 ///
 /// Everything logged is derived from a request/response *envelope* and nothing
-/// else. URLs pass through [`crate::error::redact_url`] because API keys and
+/// else. URLs pass through [`crate::error::redact_printed`] because API keys and
 /// signed tokens routinely ride in query parameters; header values are never
 /// read (not even their names); request and response bodies are never touched;
 /// and error values are reduced to a static class label rather than rendered,
@@ -103,9 +103,16 @@ const RETRY_AFTER_CEILING: Duration = Duration::from_secs(60);
 mod trace {
     /// One request attempt is about to be dispatched. `attempt` is zero-based,
     /// so `attempt = 0` is the original request and `1..` are replays.
-    pub(super) fn attempt(method: &http::Method, uri: &http::Uri, attempt: u32) {
-        let url = crate::error::redact_url(&uri.to_string());
-        tracing::debug!(method = %method, url = %url, attempt, "sending request");
+    pub(super) fn attempt(request: &http::Request<crate::transport::SdkBody>, attempt: u32) {
+        let url = logged_url(request);
+        tracing::debug!(method = %request.method(), url = %url, attempt, "sending request");
+    }
+
+    /// The URL a request event logs: masked by the printed-URL rule, or cut to
+    /// its origin and path when the whole query is a credential.
+    pub(super) fn logged_url(request: &http::Request<crate::transport::SdkBody>) -> String {
+        let uri = request.uri();
+        crate::error::redact_printed(&uri.to_string())
     }
 
     /// A retryable status was received and a replay was scheduled. `source`
@@ -191,7 +198,7 @@ mod trace {
 /// optimizes out.
 #[cfg(not(feature = "tracing"))]
 mod trace {
-    pub(super) fn attempt(_: &http::Method, _: &http::Uri, _: u32) {}
+    pub(super) fn attempt(_: &http::Request<crate::transport::SdkBody>, _: u32) {}
     pub(super) fn retry_status(_: http::StatusCode, _: std::time::Duration, _: &'static str) {}
     pub(super) fn retry_transport(_: &crate::transport::TransportError, _: std::time::Duration) {}
     pub(super) fn completed(_: http::StatusCode, _: u32) {}
@@ -312,7 +319,7 @@ pub(crate) async fn send_attempts(
         let Some(mut current) = clone_request(&request) else {
             let mut request = request;
             stamp.apply(request.headers_mut(), attempt);
-            trace::attempt(request.method(), request.uri(), attempt);
+            trace::attempt(&request, attempt);
             return match execute_with_deadline(transport, sleep, request, deadline).await {
                 Ok(response) => {
                     trace::completed(response.status(), attempt + 1);
@@ -327,7 +334,7 @@ pub(crate) async fn send_attempts(
         // Each attempt is a fresh clone of the caller's request, so the
         // per-attempt headers are stamped onto the clone and never accumulate.
         stamp.apply(current.headers_mut(), attempt);
-        trace::attempt(current.method(), current.uri(), attempt);
+        trace::attempt(&current, attempt);
         match execute_with_deadline(transport, sleep, current, deadline).await {
             Ok(response) => {
                 if attempt < policy.max_retries && should_retry_response(&response) {
@@ -2567,11 +2574,11 @@ mod tests {
                 !rendered.contains("authorization"),
                 "header names must not be logged: {rendered}"
             );
-            // The URL is still there — redacted, not dropped — so the event
-            // stays diagnosable.
+            // The URL is still there — masked, not dropped — so the event stays
+            // diagnosable: the credential value goes, the other parameters stay.
             assert!(
-                rendered.contains("url=https://api.example.com/v1/items?…"),
-                "redacted url missing: {rendered}"
+                rendered.contains("url=https://api.example.com/v1/items?api_key=***&page=2"),
+                "masked url missing: {rendered}"
             );
             // The retry decision reports where the delay came from.
             assert!(

@@ -202,7 +202,7 @@ impl Scalar {
 impl std::fmt::Debug for Scalar {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Scalar")
-            .field("base_url", &crate::error::redact_url(self.inner.base_url.as_str()))
+            .field("base_url", &crate::error::redact_printed(self.inner.base_url.as_str()))
             .field("max_retries", &self.inner.max_retries)
             .field("timeout", &self.inner.deadline)
             .finish_non_exhaustive()
@@ -687,7 +687,7 @@ impl ScalarBuilder {
 impl std::fmt::Debug for ScalarBuilder {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("ScalarBuilder")
-            .field("base_url", &self.base_url.as_deref().map(crate::error::redact_url))
+            .field("base_url", &self.base_url.as_deref().map(crate::error::redact_printed))
             .field("environment", &self.environment)
             .field("timeout", &self.timeout)
             .field("max_retries", &self.max_retries)
