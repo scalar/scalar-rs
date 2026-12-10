@@ -5,46 +5,6 @@
 use super::*;
 use serde::{Deserialize, Serialize};
 
-/// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with `TeamSummary::new`
-/// and the `with_*` setters rather than a struct literal. Fields stay public for reading.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[non_exhaustive]
-pub struct TeamSummary {
-    pub uid: String,
-    pub name: String,
-    #[serde(rename = "imageUri", default, skip_serializing_if = "Option::is_none")]
-    pub image_uri: Option<String>,
-}
-
-impl TeamSummary {
-    /// Creates a new `TeamSummary` from its required fields, leaving every optional one unset.
-    ///
-    /// The arguments follow the order the API declares these fields in. A required field the API adds is a new
-    /// argument, which is a breaking change either way.
-    ///
-    /// Set an optional field with its `with_*` setter:
-    /// `TeamSummary::new(uid, name).with_image_uri(…)`.
-    pub fn new(uid: impl Into<String>, name: impl Into<String>) -> Self {
-        Self {
-            uid: uid.into(),
-            name: name.into(),
-            image_uri: None,
-        }
-    }
-
-    /// Sets `image_uri`, which `new` leaves unset.
-    pub fn with_image_uri(mut self, value: impl Into<String>) -> Self {
-        self.image_uri = Some(value.into());
-        self
-    }
-
-    /// Sets `image_uri` in place; the `&mut self` form of `with_image_uri`.
-    pub fn set_image_uri(&mut self, value: impl Into<String>) -> &mut Self {
-        self.image_uri = Some(value.into());
-        self
-    }
-}
-
 /// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with `User::new` and the
 /// `with_*` setters rather than a struct literal. Fields stay public for reading.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -103,6 +63,46 @@ impl User {
     /// Sets `theme` in place; the `&mut self` form of `with_theme`.
     pub fn set_theme(&mut self, value: impl Into<String>) -> &mut Self {
         self.theme = Some(value.into());
+        self
+    }
+}
+
+/// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with `TeamSummary::new`
+/// and the `with_*` setters rather than a struct literal. Fields stay public for reading.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct TeamSummary {
+    pub uid: String,
+    pub name: String,
+    #[serde(rename = "imageUri", default, skip_serializing_if = "Option::is_none")]
+    pub image_uri: Option<String>,
+}
+
+impl TeamSummary {
+    /// Creates a new `TeamSummary` from its required fields, leaving every optional one unset.
+    ///
+    /// The arguments follow the order the API declares these fields in. A required field the API adds is a new
+    /// argument, which is a breaking change either way.
+    ///
+    /// Set an optional field with its `with_*` setter:
+    /// `TeamSummary::new(uid, name).with_image_uri(…)`.
+    pub fn new(uid: impl Into<String>, name: impl Into<String>) -> Self {
+        Self {
+            uid: uid.into(),
+            name: name.into(),
+            image_uri: None,
+        }
+    }
+
+    /// Sets `image_uri`, which `new` leaves unset.
+    pub fn with_image_uri(mut self, value: impl Into<String>) -> Self {
+        self.image_uri = Some(value.into());
+        self
+    }
+
+    /// Sets `image_uri` in place; the `&mut self` form of `with_image_uri`.
+    pub fn set_image_uri(&mut self, value: impl Into<String>) -> &mut Self {
+        self.image_uri = Some(value.into());
         self
     }
 }
