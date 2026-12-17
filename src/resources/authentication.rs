@@ -179,7 +179,7 @@ impl ExchangePersonalTokenRequestBuilder {
             .await
     }
 }
-/// Get the authenticated user, including their available teams and theme.
+/// Get the authenticated user, including their available teams and theme, and the team and role this token acts with.
 #[must_use = "a request builder does nothing until `.send().await` is called"]
 pub struct ListCurrentUserRequestBuilder {
     client: crate::client::Scalar,

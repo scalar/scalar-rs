@@ -329,6 +329,9 @@ pub struct RegistryCreateApiDocumentVersionBody {
     pub document: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub force: Option<bool>,
+    /// Make this the current version of the document or, for a tagged version such as `1.0.0-beta`, of that tag only. Defaults to true; send false to add the version without making it current. Either way, linked SDKs build a new untagged version, and those builds can become current and sync to their repositories.
+    #[serde(rename = "isCurrent", default, skip_serializing_if = "Option::is_none")]
+    pub is_current: Option<bool>,
 }
 
 impl RegistryCreateApiDocumentVersionBody {
@@ -344,6 +347,7 @@ impl RegistryCreateApiDocumentVersionBody {
             version: version.into(),
             document: document.into(),
             force: None,
+            is_current: None,
         }
     }
 
@@ -356,6 +360,18 @@ impl RegistryCreateApiDocumentVersionBody {
     /// Sets `force` in place; the `&mut self` form of `with_force`.
     pub fn set_force(&mut self, value: bool) -> &mut Self {
         self.force = Some(value);
+        self
+    }
+
+    /// Sets `is_current`, which `new` leaves unset.
+    pub fn with_is_current(mut self, value: bool) -> Self {
+        self.is_current = Some(value);
+        self
+    }
+
+    /// Sets `is_current` in place; the `&mut self` form of `with_is_current`.
+    pub fn set_is_current(&mut self, value: bool) -> &mut Self {
+        self.is_current = Some(value);
         self
     }
 }
