@@ -96,7 +96,13 @@ async fn list_projects_all_params() {
         "listProjects",
         "/v1/docs",
         |client| async move {
-            let _ = client.scalar_docs().list_projects().limit(20).send().await?;
+            let _ = client
+                .scalar_docs()
+                .list_projects()
+                .cursor("UakgbKJ5m9gl0JDMbcJqL")
+                .limit(20)
+                .send()
+                .await?;
             Ok(())
         },
     )
@@ -142,12 +148,11 @@ async fn create_project_all_params() {
                     .with_is_private(false)
                     .with_blank(true)
                     .with_github_repository(ScalarDocsCreateProjectBodyGithubRepository::new(84, 123456789))
-                    .with_bitbucket_repository(
-                        ScalarDocsCreateProjectBodyBitbucketRepository::new(
-                            "{12345678-1234-4234-8234-123456789abc}".to_string(),
-                            "{abcdef01-1234-4234-8234-123456789abc}".to_string(),
-                        ),
-                    ),
+                    .with_bitbucket_repository(ScalarDocsCreateProjectBodyBitbucketRepository::new(
+                        "{12345678-1234-4234-8234-123456789abc}".to_string(),
+                        "{abcdef01-1234-4234-8234-123456789abc}".to_string(),
+                    ))
+                    .with_gitlab_repository(ScalarDocsCreateProjectBodyGitlabRepository::new(278964)),
                 )
                 .send()
                 .await?;
@@ -204,6 +209,9 @@ async fn update_project_all_params() {
                         .with_name("Acme Documentation".to_string())
                         .with_is_private(false)
                         .with_access_groups(vec!["UakgbKJ5m9gl0JDMbcJqL".to_string()])
+                        .with_login_portal_uid(ScalarDocsUpdateProjectBodyLoginPortalUid::Nanoid(
+                            "LakgbKJ5m9gl0JDMbcJqL".to_string(),
+                        ))
                         .with_active_theme_id("TakgbKJ5m9gl0JDMbcJqL".to_string())
                         .with_agent_enabled(true)
                         .with_analytics_enabled(true),
@@ -260,7 +268,10 @@ async fn publish_project_all_params() {
                 .publish_project(
                     "acme-docs",
                     ScalarDocsPublishProjectBody::new()
-                        .with_commit_sha("0123456789abcdef0123456789abcdef01234567".to_string())
+                        .with_commit_sha(ScalarDocsPublishProjectBodyCommitSha::Variant2(
+                            "0123456789abcdef0123456789abcdef01234567".to_string(),
+                        ))
+                        .with_upload_uid("x".to_string())
                         .with_preview(false)
                         .with_config_path("scalar.config.json".to_string()),
                 )

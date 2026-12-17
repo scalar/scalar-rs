@@ -726,8 +726,8 @@ Create an MCP server
 - `GithubProject`
 - `ActiveDeployment`
 - `GithubProjectRepository`
-- `TeamSummary`
 - `User`
+- `TeamSummary`
 - `Sdk`
 - `SdkTargetSummary`
 - `SdkVersion`

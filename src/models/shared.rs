@@ -202,14 +202,32 @@ impl ManagedDocVersion {
         self
     }
 
+    /// Sets `tools` in place; the `&mut self` form of `with_tools`.
+    pub fn set_tools(&mut self, value: Vec<ManagedDocVersionTool>) -> &mut Self {
+        self.tools = Some(value);
+        self
+    }
+
     /// Sets `yaml_sha`, which `new` leaves unset.
     pub fn with_yaml_sha(mut self, value: impl Into<String>) -> Self {
         self.yaml_sha = Some(value.into());
         self
     }
 
+    /// Sets `yaml_sha` in place; the `&mut self` form of `with_yaml_sha`.
+    pub fn set_yaml_sha(&mut self, value: impl Into<String>) -> &mut Self {
+        self.yaml_sha = Some(value.into());
+        self
+    }
+
     /// Sets `json_sha`, which `new` leaves unset.
     pub fn with_json_sha(mut self, value: impl Into<String>) -> Self {
+        self.json_sha = Some(value.into());
+        self
+    }
+
+    /// Sets `json_sha` in place; the `&mut self` form of `with_json_sha`.
+    pub fn set_json_sha(&mut self, value: impl Into<String>) -> &mut Self {
         self.json_sha = Some(value.into());
         self
     }

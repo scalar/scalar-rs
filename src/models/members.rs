@@ -40,6 +40,12 @@ impl TeamMember {
         self.image_uri = Some(value.into());
         self
     }
+
+    /// Sets `image_uri` in place; the `&mut self` form of `with_image_uri`.
+    pub fn set_image_uri(&mut self, value: impl Into<String>) -> &mut Self {
+        self.image_uri = Some(value.into());
+        self
+    }
 }
 
 /// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with `TeamInvite::new` and
@@ -77,6 +83,12 @@ impl TeamInvite {
 
     /// Sets `expires`, which `new` leaves unset.
     pub fn with_expires(mut self, value: f64) -> Self {
+        self.expires = Some(value);
+        self
+    }
+
+    /// Sets `expires` in place; the `&mut self` form of `with_expires`.
+    pub fn set_expires(&mut self, value: f64) -> &mut Self {
         self.expires = Some(value);
         self
     }

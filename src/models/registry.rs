@@ -162,14 +162,32 @@ impl RegistryCreateApiDocumentBody {
         self
     }
 
+    /// Sets `description` in place; the `&mut self` form of `with_description`.
+    pub fn set_description(&mut self, value: impl Into<String>) -> &mut Self {
+        self.description = Some(value.into());
+        self
+    }
+
     /// Sets `ruleset`, which `new` leaves unset.
     pub fn with_ruleset(mut self, value: impl Into<String>) -> Self {
         self.ruleset = Some(value.into());
         self
     }
 
+    /// Sets `ruleset` in place; the `&mut self` form of `with_ruleset`.
+    pub fn set_ruleset(&mut self, value: impl Into<String>) -> &mut Self {
+        self.ruleset = Some(value.into());
+        self
+    }
+
     /// Sets `is_private`, which `new` leaves unset.
     pub fn with_is_private(mut self, value: bool) -> Self {
+        self.is_private = Some(value);
+        self
+    }
+
+    /// Sets `is_private` in place; the `&mut self` form of `with_is_private`.
+    pub fn set_is_private(&mut self, value: bool) -> &mut Self {
         self.is_private = Some(value);
         self
     }
@@ -214,8 +232,20 @@ impl RegistryUpdateApiDocumentBody {
         self
     }
 
+    /// Sets `title` in place; the `&mut self` form of `with_title`.
+    pub fn set_title(&mut self, value: impl Into<String>) -> &mut Self {
+        self.title = Some(value.into());
+        self
+    }
+
     /// Sets `description`, which `new` leaves unset.
     pub fn with_description(mut self, value: impl Into<String>) -> Self {
+        self.description = Some(value.into());
+        self
+    }
+
+    /// Sets `description` in place; the `&mut self` form of `with_description`.
+    pub fn set_description(&mut self, value: impl Into<String>) -> &mut Self {
         self.description = Some(value.into());
         self
     }
@@ -226,8 +256,20 @@ impl RegistryUpdateApiDocumentBody {
         self
     }
 
+    /// Sets `is_private` in place; the `&mut self` form of `with_is_private`.
+    pub fn set_is_private(&mut self, value: bool) -> &mut Self {
+        self.is_private = Some(value);
+        self
+    }
+
     /// Sets `ruleset`, which `new` leaves unset.
     pub fn with_ruleset(mut self, value: impl Into<String>) -> Self {
+        self.ruleset = Some(value.into());
+        self
+    }
+
+    /// Sets `ruleset` in place; the `&mut self` form of `with_ruleset`.
+    pub fn set_ruleset(&mut self, value: impl Into<String>) -> &mut Self {
         self.ruleset = Some(value.into());
         self
     }
@@ -287,6 +329,9 @@ pub struct RegistryCreateApiDocumentVersionBody {
     pub document: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub force: Option<bool>,
+    /// Make this the current version of the document or, for a tagged version such as `1.0.0-beta`, of that tag only. Defaults to true; send false to add the version without making it current. Either way, linked SDKs build a new untagged version, and those builds can become current and sync to their repositories.
+    #[serde(rename = "isCurrent", default, skip_serializing_if = "Option::is_none")]
+    pub is_current: Option<bool>,
 }
 
 impl RegistryCreateApiDocumentVersionBody {
@@ -302,12 +347,31 @@ impl RegistryCreateApiDocumentVersionBody {
             version: version.into(),
             document: document.into(),
             force: None,
+            is_current: None,
         }
     }
 
     /// Sets `force`, which `new` leaves unset.
     pub fn with_force(mut self, value: bool) -> Self {
         self.force = Some(value);
+        self
+    }
+
+    /// Sets `force` in place; the `&mut self` form of `with_force`.
+    pub fn set_force(&mut self, value: bool) -> &mut Self {
+        self.force = Some(value);
+        self
+    }
+
+    /// Sets `is_current`, which `new` leaves unset.
+    pub fn with_is_current(mut self, value: bool) -> Self {
+        self.is_current = Some(value);
+        self
+    }
+
+    /// Sets `is_current` in place; the `&mut self` form of `with_is_current`.
+    pub fn set_is_current(&mut self, value: bool) -> &mut Self {
+        self.is_current = Some(value);
         self
     }
 }

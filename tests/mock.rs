@@ -4,6 +4,7 @@
 //! paths without a network. Requires the `mock` and `tokio` cargo features
 //! (declared via `required-features` in Cargo.toml).
 #![allow(unused)]
+#![allow(deprecated)]
 
 use std::time::Duration;
 
@@ -112,7 +113,7 @@ fn client_and_returned_futures_are_send() {
             result
         }
     });
-    // A raw-bytes download.
+    // A raw-bytes response.
     assert_send(&{
         let client = client.clone();
         async move {

@@ -52,4 +52,10 @@ impl VersionCreateBody {
         self.force = Some(value);
         self
     }
+
+    /// Sets `force` in place; the `&mut self` form of `with_force`.
+    pub fn set_force(&mut self, value: bool) -> &mut Self {
+        self.force = Some(value);
+        self
+    }
 }

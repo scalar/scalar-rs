@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 pub struct VersionsCreateBody {
     pub version: String,
     /// Removed. A request that carries it is refused with a 400.
+    #[deprecated]
     #[serde(rename = "apiVersion", default, skip_serializing_if = "Option::is_none")]
     pub api_version: Option<serde_json::Value>,
 }
@@ -29,7 +30,15 @@ impl VersionsCreateBody {
     }
 
     /// Sets `api_version`, which `new` leaves unset.
+    #[deprecated]
     pub fn with_api_version(mut self, value: serde_json::Value) -> Self {
+        self.api_version = Some(value);
+        self
+    }
+
+    /// Sets `api_version` in place; the `&mut self` form of `with_api_version`.
+    #[deprecated]
+    pub fn set_api_version(&mut self, value: serde_json::Value) -> &mut Self {
         self.api_version = Some(value);
         self
     }

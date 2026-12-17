@@ -220,6 +220,12 @@ impl LoginPortalsUpdateBody {
         self.title = Some(value.into());
         self
     }
+
+    /// Sets `title` in place; the `&mut self` form of `with_title`.
+    pub fn set_title(&mut self, value: impl Into<String>) -> &mut Self {
+        self.title = Some(value.into());
+        self
+    }
 }
 
 /// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with

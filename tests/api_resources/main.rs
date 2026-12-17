@@ -16,6 +16,7 @@
 //! - `SCALAR_SMOKE_REPORT_DIR`: a directory; the test process appends one JSON line per
 //!   case it ran to its own file there. The generator uses this to collect results.
 #![allow(unused)]
+#![allow(deprecated)]
 
 mod resources {
     mod access_group;

@@ -9,10 +9,12 @@ pub mod error;
 pub mod explicit_null;
 #[doc(hidden)]
 pub mod http;
+#[allow(deprecated)]
 pub mod models;
 #[doc(hidden)]
 pub mod number;
 mod platform;
+#[allow(deprecated)]
 pub mod resources;
 pub mod transport;
 #[doc(hidden)]
@@ -22,6 +24,7 @@ pub use client::Environment;
 pub use client::Scalar;
 pub use client::ScalarBuilder;
 pub use error::{ApiError, ApiErrorKind, Error};
+#[allow(deprecated)]
 pub use models::{
     AccessGroup, AccessGroupName, AccessGroupsCreateBody, AccessGroupsCreateResponse, AccessGroupsRetrieveResponse,
     AccessGroupsUpdateBody, ActiveDeployment, ApiDocument, AuthenticationExchangePersonalTokenBody,
@@ -38,11 +41,12 @@ pub use models::{
     RepositoriesUpdatePublishingBodyAuthMethod, Role, Rule, RulesCreateRulesetBody, RulesUpdateRulesetBody,
     ScalarDocsCreateGuideBody, ScalarDocsCreateGuideResponse, ScalarDocsCreateProjectBody,
     ScalarDocsCreateProjectBodyBitbucketRepository, ScalarDocsCreateProjectBodyGithubRepository,
-    ScalarDocsCreateProjectBodyProvider, ScalarDocsListProjectConfigResponse, ScalarDocsListProjectDomainResponse,
+    ScalarDocsCreateProjectBodyGitlabRepository, ScalarDocsCreateProjectBodyProvider,
+    ScalarDocsListProjectConfigResponse, ScalarDocsListProjectDomainResponse,
     ScalarDocsListProjectDomainStatusResponse, ScalarDocsListProjectDomainStatusResponseExpected,
     ScalarDocsListProjectDomainStatusResponseStatus, ScalarDocsListProjectsResponse, ScalarDocsPublishGuideResponse,
-    ScalarDocsPublishProjectBody, ScalarDocsPublishProjectResponse, ScalarDocsUpdateProjectBody,
-    ScalarDocsUpdateProjectBodyLoginPortalUid, ScalarDocsUpdateProjectConfigBody,
+    ScalarDocsPublishProjectBody, ScalarDocsPublishProjectBodyCommitSha, ScalarDocsPublishProjectResponse,
+    ScalarDocsUpdateProjectBody, ScalarDocsUpdateProjectBodyLoginPortalUid, ScalarDocsUpdateProjectConfigBody,
     ScalarDocsUpdateProjectConfigResponse, Schema, SchemasCreateBody, SchemasUpdateBody, Sdk, SdkTargetSummary,
     SdkTargetSummaryLanguage, SdkVersion, SdkVersionLanguage, SdksBuildBody, SdksBuildBodyLanguage, SdksBuildResponse,
     SdksCreateBody, SdksCreateBodyLanguage, SdksListResponse, SdksUpdateBody, ServersCreateBody, ServersCreateResponse,

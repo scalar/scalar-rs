@@ -5,6 +5,91 @@
 use super::*;
 use serde::{Deserialize, Serialize};
 
+/// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with `User::new` and the
+/// `with_*` setters rather than a struct literal. Fields stay public for reading.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct User {
+    pub uid: String,
+    #[serde(rename = "createdAt")]
+    pub created_at: i64,
+    #[serde(rename = "updatedAt")]
+    pub updated_at: i64,
+    pub email: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub theme: Option<String>,
+    #[serde(rename = "hasGithub")]
+    pub has_github: bool,
+    pub teams: Vec<TeamSummary>,
+    /// The team a new sign-in by the user starts in. It can differ from `teamUid`, the team this token acts in.
+    #[serde(rename = "activeTeamId", default)]
+    pub active_team_id: Option<String>,
+    /// The team this token acts in.
+    #[serde(rename = "teamUid")]
+    pub team_uid: String,
+    /// The role this token acts with in `teamUid`: the role of the member, lowered to what the scopes of the token allow.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role: Option<Role>,
+}
+
+impl User {
+    /// Creates a new `User` from its required fields, leaving every optional one unset.
+    ///
+    /// The arguments follow the order the API declares these fields in. A required field the API adds is a new
+    /// argument, which is a breaking change either way.
+    ///
+    /// Set an optional field with its `with_*` setter:
+    /// `User::new(uid, created_at, updated_at, email, has_github, teams, active_team_id, team_uid).with_theme(…)`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        uid: impl Into<String>,
+        created_at: i64,
+        updated_at: i64,
+        email: impl Into<String>,
+        has_github: bool,
+        teams: Vec<TeamSummary>,
+        active_team_id: Option<String>,
+        team_uid: impl Into<String>,
+    ) -> Self {
+        Self {
+            uid: uid.into(),
+            created_at,
+            updated_at,
+            email: email.into(),
+            theme: None,
+            has_github,
+            teams,
+            active_team_id,
+            team_uid: team_uid.into(),
+            role: None,
+        }
+    }
+
+    /// Sets `theme`, which `new` leaves unset.
+    pub fn with_theme(mut self, value: impl Into<String>) -> Self {
+        self.theme = Some(value.into());
+        self
+    }
+
+    /// Sets `theme` in place; the `&mut self` form of `with_theme`.
+    pub fn set_theme(&mut self, value: impl Into<String>) -> &mut Self {
+        self.theme = Some(value.into());
+        self
+    }
+
+    /// Sets `role`, which `new` leaves unset.
+    pub fn with_role(mut self, value: Role) -> Self {
+        self.role = Some(value);
+        self
+    }
+
+    /// Sets `role` in place; the `&mut self` form of `with_role`.
+    pub fn set_role(&mut self, value: Role) -> &mut Self {
+        self.role = Some(value);
+        self
+    }
+}
+
 /// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with `TeamSummary::new`
 /// and the `with_*` setters rather than a struct literal. Fields stay public for reading.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -37,60 +122,10 @@ impl TeamSummary {
         self.image_uri = Some(value.into());
         self
     }
-}
 
-/// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with `User::new` and the
-/// `with_*` setters rather than a struct literal. Fields stay public for reading.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[non_exhaustive]
-pub struct User {
-    pub uid: String,
-    #[serde(rename = "createdAt")]
-    pub created_at: i64,
-    #[serde(rename = "updatedAt")]
-    pub updated_at: i64,
-    pub email: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub theme: Option<String>,
-    #[serde(rename = "activeTeamId", default)]
-    pub active_team_id: Option<String>,
-    #[serde(rename = "hasGithub")]
-    pub has_github: bool,
-    pub teams: Vec<TeamSummary>,
-}
-
-impl User {
-    /// Creates a new `User` from its required fields, leaving every optional one unset.
-    ///
-    /// The arguments follow the order the API declares these fields in. A required field the API adds is a new
-    /// argument, which is a breaking change either way.
-    ///
-    /// Set an optional field with its `with_*` setter:
-    /// `User::new(uid, created_at, updated_at, email, active_team_id, has_github, teams).with_theme(…)`.
-    pub fn new(
-        uid: impl Into<String>,
-        created_at: i64,
-        updated_at: i64,
-        email: impl Into<String>,
-        active_team_id: Option<String>,
-        has_github: bool,
-        teams: Vec<TeamSummary>,
-    ) -> Self {
-        Self {
-            uid: uid.into(),
-            created_at,
-            updated_at,
-            email: email.into(),
-            theme: None,
-            active_team_id,
-            has_github,
-            teams,
-        }
-    }
-
-    /// Sets `theme`, which `new` leaves unset.
-    pub fn with_theme(mut self, value: impl Into<String>) -> Self {
-        self.theme = Some(value.into());
+    /// Sets `image_uri` in place; the `&mut self` form of `with_image_uri`.
+    pub fn set_image_uri(&mut self, value: impl Into<String>) -> &mut Self {
+        self.image_uri = Some(value.into());
         self
     }
 }
