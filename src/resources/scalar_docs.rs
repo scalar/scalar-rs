@@ -515,10 +515,11 @@ impl PublishGuideRequestBuilder {
             .await
     }
 }
-/// List every docs project on the team.
+/// List the docs projects on the team, a page of 50 at a time unless `limit` says otherwise: send the `nextCursor` of a page as `cursor` to get the next one.
 #[must_use = "a request builder does nothing until `.send().await` is called"]
 pub struct ListProjectsRequestBuilder {
     client: crate::client::Scalar,
+    cursor: Option<String>,
     limit: Option<i64>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -531,6 +532,7 @@ impl ListProjectsRequestBuilder {
     fn new(client: crate::client::Scalar) -> Self {
         Self {
             client,
+            cursor: None,
             limit: None,
             timeout: None,
             max_retries: None,
@@ -538,6 +540,12 @@ impl ListProjectsRequestBuilder {
             extra_query: Vec::new(),
             extra_body: Vec::new(),
         }
+    }
+
+    /// The `nextCursor` of the previous page, to continue after it.
+    pub fn cursor(mut self, value: impl Into<String>) -> Self {
+        self.cursor = Some(value.into());
+        self
     }
 
     pub fn limit(mut self, value: i64) -> Self {
@@ -636,6 +644,9 @@ impl ListProjectsRequestBuilder {
     ) -> Result<crate::client::Response<Box<crate::models::ScalarDocsListProjectsResponse>>, crate::error::Error> {
         let path = "/v1/docs".to_string();
         let mut query: Vec<(String, String)> = Vec::new();
+        if let Some(value) = &self.cursor {
+            query.push(("cursor".to_string(), crate::http::scalar_value(value)));
+        }
         if let Some(value) = &self.limit {
             query.push(("limit".to_string(), crate::http::scalar_value(value)));
         }
@@ -1206,7 +1217,7 @@ impl DeleteProjectRequestBuilder {
             .await
     }
 }
-/// Start a build and deploy. The returned `publishUid` identifies the publish record.
+/// Start a build and deploy of the tracked branch, of `commitSha`, or of the archive uploaded as `uploadUid`. The returned `publishUid` identifies the publish record.
 #[must_use = "a request builder does nothing until `.send().await` is called"]
 pub struct PublishProjectRequestBuilder {
     client: crate::client::Scalar,

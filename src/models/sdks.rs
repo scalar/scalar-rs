@@ -120,6 +120,9 @@ pub struct SdksListResponse {
     pub data: Vec<Sdk>,
     #[serde(rename = "hasMore")]
     pub has_more: bool,
+    /// Send as `cursor` to get the next page. Null when this is the last page.
+    #[serde(rename = "nextCursor", default)]
+    pub next_cursor: Option<String>,
 }
 
 impl SdksListResponse {
@@ -127,8 +130,12 @@ impl SdksListResponse {
     ///
     /// The arguments follow the order the API declares these fields in. A required field the API adds is a new
     /// argument, which is a breaking change either way.
-    pub fn new(data: Vec<Sdk>, has_more: bool) -> Self {
-        Self { data, has_more }
+    pub fn new(data: Vec<Sdk>, has_more: bool, next_cursor: Option<String>) -> Self {
+        Self {
+            data,
+            has_more,
+            next_cursor,
+        }
     }
 }
 
@@ -445,13 +452,19 @@ impl SdksUpdateBody {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct SdksBuildResponse {
+    #[serde(rename = "buildUid")]
+    pub build_uid: String,
     pub version: String,
 }
 
 impl SdksBuildResponse {
     /// Creates a new `SdksBuildResponse` from its required fields, leaving every optional one unset.
-    pub fn new(version: impl Into<String>) -> Self {
+    ///
+    /// The arguments follow the order the API declares these fields in. A required field the API adds is a new
+    /// argument, which is a breaking change either way.
+    pub fn new(build_uid: impl Into<String>, version: impl Into<String>) -> Self {
         Self {
+            build_uid: build_uid.into(),
             version: version.into(),
         }
     }
@@ -471,6 +484,8 @@ pub struct SdksBuildBody {
     pub custom_code_ref: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub languages: Option<Vec<SdksBuildBodyLanguage>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub config: Option<String>,
 }
 
 impl SdksBuildBody {
@@ -483,6 +498,7 @@ impl SdksBuildBody {
             version: None,
             custom_code_ref: None,
             languages: None,
+            config: None,
         }
     }
 
@@ -519,6 +535,18 @@ impl SdksBuildBody {
     /// Sets `languages` in place; the `&mut self` form of `with_languages`.
     pub fn set_languages(&mut self, value: Vec<SdksBuildBodyLanguage>) -> &mut Self {
         self.languages = Some(value);
+        self
+    }
+
+    /// Sets `config`, which `new` leaves unset.
+    pub fn with_config(mut self, value: impl Into<String>) -> Self {
+        self.config = Some(value.into());
+        self
+    }
+
+    /// Sets `config` in place; the `&mut self` form of `with_config`.
+    pub fn set_config(&mut self, value: impl Into<String>) -> &mut Self {
+        self.config = Some(value.into());
         self
     }
 }

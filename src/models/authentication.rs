@@ -18,11 +18,18 @@ pub struct User {
     pub email: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub theme: Option<String>,
-    #[serde(rename = "activeTeamId", default)]
-    pub active_team_id: Option<String>,
     #[serde(rename = "hasGithub")]
     pub has_github: bool,
     pub teams: Vec<TeamSummary>,
+    /// The team a new sign-in by the user starts in. It can differ from `teamUid`, the team this token acts in.
+    #[serde(rename = "activeTeamId", default)]
+    pub active_team_id: Option<String>,
+    /// The team this token acts in.
+    #[serde(rename = "teamUid")]
+    pub team_uid: String,
+    /// The role this token acts with in `teamUid`: the role of the member, lowered to what the scopes of the token allow.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub role: Option<Role>,
 }
 
 impl User {
@@ -32,15 +39,17 @@ impl User {
     /// argument, which is a breaking change either way.
     ///
     /// Set an optional field with its `with_*` setter:
-    /// `User::new(uid, created_at, updated_at, email, active_team_id, has_github, teams).with_theme(…)`.
+    /// `User::new(uid, created_at, updated_at, email, has_github, teams, active_team_id, team_uid).with_theme(…)`.
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         uid: impl Into<String>,
         created_at: i64,
         updated_at: i64,
         email: impl Into<String>,
-        active_team_id: Option<String>,
         has_github: bool,
         teams: Vec<TeamSummary>,
+        active_team_id: Option<String>,
+        team_uid: impl Into<String>,
     ) -> Self {
         Self {
             uid: uid.into(),
@@ -48,9 +57,11 @@ impl User {
             updated_at,
             email: email.into(),
             theme: None,
-            active_team_id,
             has_github,
             teams,
+            active_team_id,
+            team_uid: team_uid.into(),
+            role: None,
         }
     }
 
@@ -63,6 +74,18 @@ impl User {
     /// Sets `theme` in place; the `&mut self` form of `with_theme`.
     pub fn set_theme(&mut self, value: impl Into<String>) -> &mut Self {
         self.theme = Some(value.into());
+        self
+    }
+
+    /// Sets `role`, which `new` leaves unset.
+    pub fn with_role(mut self, value: Role) -> Self {
+        self.role = Some(value);
+        self
+    }
+
+    /// Sets `role` in place; the `&mut self` form of `with_role`.
+    pub fn set_role(&mut self, value: Role) -> &mut Self {
+        self.role = Some(value);
         self
     }
 }

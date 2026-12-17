@@ -53,10 +53,13 @@ impl SdksResource {
     }
 }
 
-/// List every SDK on the team. `targets` are the languages its config declares, which the next build builds. `current` (the version label per language a request without a version serves) and each version label’s `languages`, highest label first, are what is served, and can include a language a later config dropped: a version keeps the languages its builds produced. Also returns the `currentVersion` and `latestVersion` tags.
+/// List the SDKs on the team, a page of 50 at a time unless `limit` says otherwise: send the `nextCursor` of a page as `cursor` to get the next one. `namespace` and `slug` narrow the list to the SDKs that have them. `targets` are the languages its config declares, which the next build builds. `current` (the version label per language a request without a version serves) and each version label’s `languages`, highest label first, are what is served, and can include a language a later config dropped: a version keeps the languages its builds produced. Also returns the `currentVersion` and `latestVersion` tags.
 #[must_use = "a request builder does nothing until `.send().await` is called"]
 pub struct ListRequestBuilder {
     client: crate::client::Scalar,
+    cursor: Option<String>,
+    namespace: Option<String>,
+    slug: Option<String>,
     limit: Option<i64>,
     timeout: Option<std::time::Duration>,
     max_retries: Option<u32>,
@@ -69,6 +72,9 @@ impl ListRequestBuilder {
     fn new(client: crate::client::Scalar) -> Self {
         Self {
             client,
+            cursor: None,
+            namespace: None,
+            slug: None,
             limit: None,
             timeout: None,
             max_retries: None,
@@ -76,6 +82,22 @@ impl ListRequestBuilder {
             extra_query: Vec::new(),
             extra_body: Vec::new(),
         }
+    }
+
+    /// The `nextCursor` of the previous page, to continue after it.
+    pub fn cursor(mut self, value: impl Into<String>) -> Self {
+        self.cursor = Some(value.into());
+        self
+    }
+
+    pub fn namespace(mut self, value: impl Into<String>) -> Self {
+        self.namespace = Some(value.into());
+        self
+    }
+
+    pub fn slug(mut self, value: impl Into<String>) -> Self {
+        self.slug = Some(value.into());
+        self
     }
 
     pub fn limit(mut self, value: i64) -> Self {
@@ -174,6 +196,15 @@ impl ListRequestBuilder {
     ) -> Result<crate::client::Response<Box<crate::models::SdksListResponse>>, crate::error::Error> {
         let path = "/v1/sdks".to_string();
         let mut query: Vec<(String, String)> = Vec::new();
+        if let Some(value) = &self.cursor {
+            query.push(("cursor".to_string(), crate::http::scalar_value(value)));
+        }
+        if let Some(value) = &self.namespace {
+            query.push(("namespace".to_string(), crate::http::scalar_value(value)));
+        }
+        if let Some(value) = &self.slug {
+            query.push(("slug".to_string(), crate::http::scalar_value(value)));
+        }
         if let Some(value) = &self.limit {
             query.push(("limit".to_string(), crate::http::scalar_value(value)));
         }
@@ -462,7 +493,7 @@ impl RetrieveRequestBuilder {
             .await
     }
 }
-/// Update SDK metadata, its linked API, or its JSON-string config. Targets using native GitHub delivery need separate repositories; delivery writes each package at the repository root. Sharing a repository across language targets in this SDK and using reserved promote branches are rejected before config saves.
+/// Update SDK metadata, its linked API, or its JSON-string config. Targets using native GitHub delivery need separate repositories; delivery writes each package at the repository root. Sharing a repository across language targets in this SDK and using reserved promote branches are rejected before config saves. A `config` replaces the whole saved one, so send it complete: a language sent without its `destinations`, `promotion` and `publish` is unlinked from its repository, promoted automatically and no longer published.
 #[must_use = "a request builder does nothing until `.send().await` is called"]
 pub struct UpdateRequestBuilder {
     client: crate::client::Scalar,
@@ -724,7 +755,7 @@ impl DeleteRequestBuilder {
             .await
     }
 }
-/// Start a build with the SDK's saved config. Every input is optional: `version` is the version of the linked API description to build (default: its latest version), `customCodeRef` the branch, tag or commit each language merges as custom code (default: each language's `scalar-next` branch), and `languages` the languages to build (default: every language the config declares). The response names the version built. A 503 means the custom code could not be read from GitHub and nothing was built; try again.
+/// Start a build with the SDK's saved config, or with the `config` sent. Every input is optional: `version` is the version of the linked API description to build (default: its latest version), `customCodeRef` the branch, tag or commit each language merges as custom code (default: each language's `scalar-next` branch), `languages` the languages to build (default: every language the config declares), and `config` a JSON-string config to build once in place of the saved one, without saving it. Git destinations in a sent `config` are ignored: each language keeps the one in the saved config, if any. A language the SDK does not have yet is not built from a sent `config`: add it to the saved config with `updateSdk` first. A successful build of a sent `config` ships like any other: for each language the saved config declares it becomes the version's active build, and unless the saved config sets that language's `promotion` to `manual` it can also become the current build and sync to the linked repository. An SDK whose config comes from a linked git repository refuses `config` with a 403. The response names the version built and `buildUid`, the build's uid in the SDK's history. A 503 means the custom code could not be read from GitHub and nothing was built; try again.
 #[must_use = "a request builder does nothing until `.send().await` is called"]
 pub struct BuildRequestBuilder {
     client: crate::client::Scalar,

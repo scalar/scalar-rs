@@ -441,6 +441,9 @@ pub struct ScalarDocsListProjectsResponse {
     pub data: Vec<DocsProject>,
     #[serde(rename = "hasMore")]
     pub has_more: bool,
+    /// Send as `cursor` to get the next page. Null when this is the last page.
+    #[serde(rename = "nextCursor", default)]
+    pub next_cursor: Option<String>,
 }
 
 impl ScalarDocsListProjectsResponse {
@@ -448,8 +451,12 @@ impl ScalarDocsListProjectsResponse {
     ///
     /// The arguments follow the order the API declares these fields in. A required field the API adds is a new
     /// argument, which is a breaking change either way.
-    pub fn new(data: Vec<DocsProject>, has_more: bool) -> Self {
-        Self { data, has_more }
+    pub fn new(data: Vec<DocsProject>, has_more: bool, next_cursor: Option<String>) -> Self {
+        Self {
+            data,
+            has_more,
+            next_cursor,
+        }
     }
 }
 
@@ -861,8 +868,12 @@ impl ScalarDocsPublishProjectResponse {
 pub struct ScalarDocsPublishProjectBody {
     #[serde(rename = "commitSha", default, skip_serializing_if = "Option::is_none")]
     pub commit_sha: Option<ScalarDocsPublishProjectBodyCommitSha>,
+    /// Build the archive of an upload from `createDocsUpload` instead of the repository. An upload is published once, and sending the same request again returns the same publish, unless it failed or was cancelled. To publish again, open a new upload. When Scalar hosts the repository, a production publish also replaces the content of the tracked branch with the archive, and a preview leaves the branch alone. Not together with `commitSha`.
+    #[serde(rename = "uploadUid", default, skip_serializing_if = "Option::is_none")]
+    pub upload_uid: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub preview: Option<bool>,
+    /// The config file to build from, relative to the root of the repository or of the archive. For a repository it defaults to the path saved in the project's settings, otherwise to `scalar.config.json`.
     #[serde(rename = "configPath", default, skip_serializing_if = "Option::is_none")]
     pub config_path: Option<String>,
 }
@@ -875,6 +886,7 @@ impl ScalarDocsPublishProjectBody {
     pub fn new() -> Self {
         Self {
             commit_sha: None,
+            upload_uid: None,
             preview: None,
             config_path: None,
         }
@@ -889,6 +901,18 @@ impl ScalarDocsPublishProjectBody {
     /// Sets `commit_sha` in place; the `&mut self` form of `with_commit_sha`.
     pub fn set_commit_sha(&mut self, value: ScalarDocsPublishProjectBodyCommitSha) -> &mut Self {
         self.commit_sha = Some(value);
+        self
+    }
+
+    /// Sets `upload_uid`, which `new` leaves unset.
+    pub fn with_upload_uid(mut self, value: impl Into<String>) -> Self {
+        self.upload_uid = Some(value.into());
+        self
+    }
+
+    /// Sets `upload_uid` in place; the `&mut self` form of `with_upload_uid`.
+    pub fn set_upload_uid(&mut self, value: impl Into<String>) -> &mut Self {
+        self.upload_uid = Some(value.into());
         self
     }
 

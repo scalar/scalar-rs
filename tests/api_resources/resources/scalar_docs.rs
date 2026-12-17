@@ -96,7 +96,13 @@ async fn list_projects_all_params() {
         "listProjects",
         "/v1/docs",
         |client| async move {
-            let _ = client.scalar_docs().list_projects().limit(20).send().await?;
+            let _ = client
+                .scalar_docs()
+                .list_projects()
+                .cursor("UakgbKJ5m9gl0JDMbcJqL")
+                .limit(20)
+                .send()
+                .await?;
             Ok(())
         },
     )
@@ -265,6 +271,7 @@ async fn publish_project_all_params() {
                         .with_commit_sha(ScalarDocsPublishProjectBodyCommitSha::Variant2(
                             "0123456789abcdef0123456789abcdef01234567".to_string(),
                         ))
+                        .with_upload_uid("x".to_string())
                         .with_preview(false)
                         .with_config_path("scalar.config.json".to_string()),
                 )
