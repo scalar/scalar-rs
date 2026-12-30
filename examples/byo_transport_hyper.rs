@@ -13,7 +13,6 @@
 #![allow(deprecated)]
 
 use futures_util::StreamExt;
-use hyper_util::client::legacy::Client;
 use hyper_util::client::legacy::connect::HttpConnector;
 use hyper_util::rt::TokioExecutor;
 
@@ -31,18 +30,18 @@ const BASE_URL_ENV: &str = "SCALAR_BASE_URL";
 /// retries, deadlines, auth, decoding — stays in the SDK runtime, so this
 /// only moves one request and classifies failures.
 struct HyperTransport {
-    client: Client<HttpConnector, SdkBody>,
+    client: hyper_util::client::legacy::Client<HttpConnector, SdkBody>,
 }
 
 impl HyperTransport {
     fn new() -> Self {
         Self {
-            client: Client::builder(TokioExecutor::new()).build_http(),
+            client: hyper_util::client::legacy::Client::builder(TokioExecutor::new()).build_http(),
         }
     }
 }
 
-// Hand-written because `Client` exposes no useful `Debug` state; the
+// Hand-written because hyper's `Client` exposes no useful `Debug` state; the
 // `Transport` supertrait only needs the type to be printable.
 impl std::fmt::Debug for HyperTransport {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
