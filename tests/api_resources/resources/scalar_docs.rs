@@ -214,7 +214,8 @@ async fn update_project_all_params() {
                         ))
                         .with_active_theme_id("TakgbKJ5m9gl0JDMbcJqL".to_string())
                         .with_agent_enabled(true)
-                        .with_analytics_enabled(true),
+                        .with_analytics_enabled(true)
+                        .with_promotion(ScalarDocsUpdateProjectBodyPromotion::Manual),
                 )
                 .send()
                 .await?;

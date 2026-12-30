@@ -300,6 +300,9 @@ pub struct DocsProject {
     pub last_published: Option<i64>,
     #[serde(rename = "publishStatus")]
     pub publish_status: String,
+    /// When a build a dependency caused goes live: the project's own setting, else the team's policy for production. `manual` holds it until `rollbackDocsPublish` sets it live.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub promotion: Option<DocsProjectPromotion>,
 }
 
 impl DocsProject {
@@ -307,6 +310,9 @@ impl DocsProject {
     ///
     /// The arguments follow the order the API declares these fields in. A required field the API adds is a new
     /// argument, which is a breaking change either way.
+    ///
+    /// Set an optional field with its `with_*` setter:
+    /// `DocsProject::new(…).with_promotion(…)`.
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         uid: impl Into<String>,
@@ -333,7 +339,20 @@ impl DocsProject {
             analytics_enabled,
             last_published,
             publish_status: publish_status.into(),
+            promotion: None,
         }
+    }
+
+    /// Sets `promotion`, which `new` leaves unset.
+    pub fn with_promotion(mut self, value: DocsProjectPromotion) -> Self {
+        self.promotion = Some(value);
+        self
+    }
+
+    /// Sets `promotion` in place; the `&mut self` form of `with_promotion`.
+    pub fn set_promotion(&mut self, value: DocsProjectPromotion) -> &mut Self {
+        self.promotion = Some(value);
+        self
     }
 }
 
@@ -719,6 +738,9 @@ pub struct ScalarDocsUpdateProjectBody {
     pub agent_enabled: Option<bool>,
     #[serde(rename = "analyticsEnabled", default, skip_serializing_if = "Option::is_none")]
     pub analytics_enabled: Option<bool>,
+    /// When a build a dependency caused goes live: `automatic` on its own, `manual` when `rollbackDocsPublish` sets it live. A value equal to the team's policy for production is not stored, so the project keeps following the team.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub promotion: Option<ScalarDocsUpdateProjectBodyPromotion>,
 }
 
 impl ScalarDocsUpdateProjectBody {
@@ -735,6 +757,7 @@ impl ScalarDocsUpdateProjectBody {
             active_theme_id: None,
             agent_enabled: None,
             analytics_enabled: None,
+            promotion: None,
         }
     }
 
@@ -821,6 +844,18 @@ impl ScalarDocsUpdateProjectBody {
         self.analytics_enabled = Some(value);
         self
     }
+
+    /// Sets `promotion`, which `new` leaves unset.
+    pub fn with_promotion(mut self, value: ScalarDocsUpdateProjectBodyPromotion) -> Self {
+        self.promotion = Some(value);
+        self
+    }
+
+    /// Sets `promotion` in place; the `&mut self` form of `with_promotion`.
+    pub fn set_promotion(&mut self, value: ScalarDocsUpdateProjectBodyPromotion) -> &mut Self {
+        self.promotion = Some(value);
+        self
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -836,6 +871,49 @@ pub enum ScalarDocsUpdateProjectBodyLoginPortalUid {
     /// release adds the real variant.
     #[serde(untagged)]
     Unknown(serde_json::Value),
+}
+
+/// Match on `as_str()` (or build one with `From<&str>`) when you need a value
+/// this SDK version does not know. Matching `Unknown(_)` directly is an
+/// anti-pattern: that arm silently stops matching once a future SDK release
+/// adds the real variant.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum ScalarDocsUpdateProjectBodyPromotion {
+    #[serde(rename = "automatic")]
+    Automatic,
+    #[serde(rename = "manual")]
+    Manual,
+    /// A value not known to this version of the SDK, preserved verbatim.
+    #[serde(untagged)]
+    Unknown(String),
+}
+
+impl ScalarDocsUpdateProjectBodyPromotion {
+    /// The wire value this variant serializes to.
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Automatic => "automatic",
+            Self::Manual => "manual",
+            Self::Unknown(value) => value,
+        }
+    }
+}
+
+impl std::fmt::Display for ScalarDocsUpdateProjectBodyPromotion {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl From<&str> for ScalarDocsUpdateProjectBodyPromotion {
+    fn from(value: &str) -> Self {
+        match value {
+            "automatic" => Self::Automatic,
+            "manual" => Self::Manual,
+            other => Self::Unknown(other.to_owned()),
+        }
+    }
 }
 
 /// Marked `#[non_exhaustive]` so the API can add fields without a breaking release: build it with
@@ -1225,6 +1303,49 @@ impl ScalarDocsListProjectDomainStatusResponseExpected {
         Self {
             r#type: r#type.into(),
             target: target.into(),
+        }
+    }
+}
+
+/// Match on `as_str()` (or build one with `From<&str>`) when you need a value
+/// this SDK version does not know. Matching `Unknown(_)` directly is an
+/// anti-pattern: that arm silently stops matching once a future SDK release
+/// adds the real variant.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum DocsProjectPromotion {
+    #[serde(rename = "automatic")]
+    Automatic,
+    #[serde(rename = "manual")]
+    Manual,
+    /// A value not known to this version of the SDK, preserved verbatim.
+    #[serde(untagged)]
+    Unknown(String),
+}
+
+impl DocsProjectPromotion {
+    /// The wire value this variant serializes to.
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Automatic => "automatic",
+            Self::Manual => "manual",
+            Self::Unknown(value) => value,
+        }
+    }
+}
+
+impl std::fmt::Display for DocsProjectPromotion {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl From<&str> for DocsProjectPromotion {
+    fn from(value: &str) -> Self {
+        match value {
+            "automatic" => Self::Automatic,
+            "manual" => Self::Manual,
+            other => Self::Unknown(other.to_owned()),
         }
     }
 }

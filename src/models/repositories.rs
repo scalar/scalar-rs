@@ -36,10 +36,10 @@ pub struct RepositoriesLinkBody {
     pub language: RepositoriesLinkBodyLanguage,
     #[serde(rename = "repositoryId")]
     pub repository_id: i64,
-    /// Release promote branch. Platform-managed branches such as scalar-next and scalar-generated are reserved.
-    #[serde(rename = "baseBranch")]
-    pub base_branch: String,
-    /// Controls when a build becomes current and syncs to GitHub. Omit to preserve the saved policy.
+    /// Release promote branch, which cannot be a platform-managed one such as scalar-next or scalar-generated; omit to keep the branch the config declares, or `main` when it declares none or a platform-managed one.
+    #[serde(rename = "baseBranch", default, skip_serializing_if = "Option::is_none")]
+    pub base_branch: Option<String>,
+    /// Controls when a build becomes current and syncs to GitHub. The target follows the team's production policy unless it sets its own; a value equal to the team's is not stored. Omit to keep the current setting.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub promotion: Option<RepositoriesLinkBodyPromotion>,
     #[serde(rename = "prereleaseType", default, skip_serializing_if = "Option::is_none")]
@@ -53,15 +53,27 @@ impl RepositoriesLinkBody {
     /// argument, which is a breaking change either way.
     ///
     /// Set an optional field with its `with_*` setter:
-    /// `RepositoriesLinkBody::new(language, repository_id, base_branch).with_promotion(…)`.
-    pub fn new(language: RepositoriesLinkBodyLanguage, repository_id: i64, base_branch: impl Into<String>) -> Self {
+    /// `RepositoriesLinkBody::new(language, repository_id).with_base_branch(…)`.
+    pub fn new(language: RepositoriesLinkBodyLanguage, repository_id: i64) -> Self {
         Self {
             language,
             repository_id,
-            base_branch: base_branch.into(),
+            base_branch: None,
             promotion: None,
             prerelease_type: None,
         }
+    }
+
+    /// Sets `base_branch`, which `new` leaves unset.
+    pub fn with_base_branch(mut self, value: impl Into<String>) -> Self {
+        self.base_branch = Some(value.into());
+        self
+    }
+
+    /// Sets `base_branch` in place; the `&mut self` form of `with_base_branch`.
+    pub fn set_base_branch(&mut self, value: impl Into<String>) -> &mut Self {
+        self.base_branch = Some(value.into());
+        self
     }
 
     /// Sets `promotion`, which `new` leaves unset.
