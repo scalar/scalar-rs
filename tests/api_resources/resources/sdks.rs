@@ -15,7 +15,15 @@ async fn list_required_params() {
 #[tokio::test]
 async fn list_all_params() {
     crate::smoke_case("sdks.list:all", "list", "/v1/sdks", |client| async move {
-        let _ = client.sdks().list().limit(20).send().await?;
+        let _ = client
+            .sdks()
+            .list()
+            .cursor("UakgbKJ5m9gl0JDMbcJqL")
+            .namespace("acme")
+            .slug("acme-api")
+            .limit(20)
+            .send()
+            .await?;
         Ok(())
     })
     .await;
@@ -145,7 +153,8 @@ async fn build_all_params() {
                 SdksBuildBody::new()
                     .with_version("1.2.0".to_string())
                     .with_custom_code_ref("scalar-next".to_string())
-                    .with_languages(vec![SdksBuildBodyLanguage::Typescript]),
+                    .with_languages(vec![SdksBuildBodyLanguage::Typescript])
+                    .with_config("{\"targets\":{\"typescript\":{\"packageName\":\"@acme/sdk\"}}}".to_string()),
             )
             .send()
             .await?;

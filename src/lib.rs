@@ -9,10 +9,12 @@ pub mod error;
 pub mod explicit_null;
 #[doc(hidden)]
 pub mod http;
+#[allow(deprecated)]
 pub mod models;
 #[doc(hidden)]
 pub mod number;
 mod platform;
+#[allow(deprecated)]
 pub mod resources;
 pub mod transport;
 #[doc(hidden)]
@@ -22,33 +24,35 @@ pub use client::Environment;
 pub use client::Scalar;
 pub use client::ScalarBuilder;
 pub use error::{ApiError, ApiErrorKind, Error};
+#[allow(deprecated)]
 pub use models::{
     AccessGroup, AccessGroupName, AccessGroupsCreateBody, AccessGroupsCreateResponse, AccessGroupsRetrieveResponse,
     AccessGroupsUpdateBody, ActiveDeployment, ApiDocument, AuthenticationExchangePersonalTokenBody,
-    AuthenticationExchangePersonalTokenResponse, BadRequestError, DocsProject, DomainsCreateBody, DomainsDeleteBody,
-    Email, EmailDomain, ForbiddenError, GithubProject, GithubProjectRepository, InternalServerError, InvitesMemberBody,
-    LoginPortal, LoginPortalEmail, LoginPortalPage, LoginPortalsCreateBody, LoginPortalsRetrieveResponse,
-    LoginPortalsUpdateBody, ManagedDocVersion, ManagedDocVersionEmbedStatus, ManagedDocVersionTool,
-    ManagedDocVersionToolEnabledTool, ManagedSchemaVersion, McpServer, McpServerListItem, McpServerListItemEnvironment,
-    MembersListResponse, MembersUpdateBody, Method, Namespace, Nanoid, NotFoundError, RegistryCreateApiDocumentBody,
-    RegistryCreateApiDocumentResponse, RegistryCreateApiDocumentVersionBody, RegistryUpdateApiDocumentBody,
-    RegistryUpdateApiDocumentVersionBody, RegistryUpdateApiDocumentVersionResponse, RepositoriesLinkBody,
-    RepositoriesLinkBodyLanguage, RepositoriesLinkBodyPromotion, RepositoriesLinkResponse,
+    AuthenticationExchangePersonalTokenResponse, BadRequestError, DocsProject, DocsProjectPromotion, DomainsCreateBody,
+    DomainsDeleteBody, Email, EmailDomain, ForbiddenError, GithubProject, GithubProjectRepository, InternalServerError,
+    InvitesMemberBody, LoginPortal, LoginPortalEmail, LoginPortalPage, LoginPortalsCreateBody,
+    LoginPortalsRetrieveResponse, LoginPortalsUpdateBody, ManagedDocVersion, ManagedDocVersionEmbedStatus,
+    ManagedDocVersionTool, ManagedDocVersionToolEnabledTool, ManagedSchemaVersion, McpServer, McpServerListItem,
+    McpServerListItemEnvironment, MembersListResponse, MembersUpdateBody, Method, Namespace, Nanoid, NotFoundError,
+    RegistryCreateApiDocumentBody, RegistryCreateApiDocumentResponse, RegistryCreateApiDocumentVersionBody,
+    RegistryUpdateApiDocumentBody, RegistryUpdateApiDocumentVersionBody, RegistryUpdateApiDocumentVersionResponse,
+    RepositoriesLinkBody, RepositoriesLinkBodyLanguage, RepositoriesLinkBodyPromotion, RepositoriesLinkResponse,
     RepositoriesUpdatePublishingBody, RepositoriesUpdatePublishingBodyAccess,
     RepositoriesUpdatePublishingBodyAuthMethod, Role, Rule, RulesCreateRulesetBody, RulesUpdateRulesetBody,
     ScalarDocsCreateGuideBody, ScalarDocsCreateGuideResponse, ScalarDocsCreateProjectBody,
     ScalarDocsCreateProjectBodyBitbucketRepository, ScalarDocsCreateProjectBodyGithubRepository,
-    ScalarDocsCreateProjectBodyProvider, ScalarDocsListProjectConfigResponse, ScalarDocsListProjectDomainResponse,
+    ScalarDocsCreateProjectBodyGitlabRepository, ScalarDocsCreateProjectBodyProvider,
+    ScalarDocsListProjectConfigResponse, ScalarDocsListProjectDomainResponse,
     ScalarDocsListProjectDomainStatusResponse, ScalarDocsListProjectDomainStatusResponseExpected,
     ScalarDocsListProjectDomainStatusResponseStatus, ScalarDocsListProjectsResponse, ScalarDocsPublishGuideResponse,
-    ScalarDocsPublishProjectBody, ScalarDocsPublishProjectResponse, ScalarDocsUpdateProjectBody,
-    ScalarDocsUpdateProjectBodyLoginPortalUid, ScalarDocsUpdateProjectConfigBody,
-    ScalarDocsUpdateProjectConfigResponse, Schema, SchemasCreateBody, SchemasUpdateBody, Sdk, SdkTargetSummary,
-    SdkTargetSummaryLanguage, SdkVersion, SdkVersionLanguage, SdksBuildBody, SdksBuildBodyLanguage, SdksBuildResponse,
-    SdksCreateBody, SdksCreateBodyLanguage, SdksListResponse, SdksUpdateBody, ServersCreateBody, ServersCreateResponse,
-    Slug, Team, TeamImage, TeamInvite, TeamMember, TeamName, TeamSummary, Theme, ThemesCreateBody,
-    ThemesReplaceDocumentBody, ThemesUpdateBody, Timestamp, Uid, UnauthorizedError, UnprocessableEntityError, User,
-    Version, VersionCreateBody, VersionCreateResponse, VersionsCreateBody,
+    ScalarDocsPublishProjectBody, ScalarDocsPublishProjectBodyCommitSha, ScalarDocsPublishProjectResponse,
+    ScalarDocsUpdateProjectBody, ScalarDocsUpdateProjectBodyLoginPortalUid, ScalarDocsUpdateProjectBodyPromotion,
+    ScalarDocsUpdateProjectConfigBody, ScalarDocsUpdateProjectConfigResponse, Schema, SchemasCreateBody,
+    SchemasUpdateBody, Sdk, SdkTargetSummary, SdkTargetSummaryLanguage, SdkVersion, SdkVersionLanguage, SdksBuildBody,
+    SdksBuildBodyLanguage, SdksBuildResponse, SdksCreateBody, SdksCreateBodyLanguage, SdksListResponse, SdksUpdateBody,
+    ServersCreateBody, ServersCreateResponse, Slug, Team, TeamImage, TeamInvite, TeamMember, TeamName, TeamSummary,
+    Theme, ThemesCreateBody, ThemesReplaceDocumentBody, ThemesUpdateBody, Timestamp, Uid, UnauthorizedError,
+    UnprocessableEntityError, User, Version, VersionCreateBody, VersionCreateResponse, VersionsCreateBody,
 };
 
 /// The version of this crate, matching the published package version.

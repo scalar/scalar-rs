@@ -36,10 +36,10 @@ pub struct RepositoriesLinkBody {
     pub language: RepositoriesLinkBodyLanguage,
     #[serde(rename = "repositoryId")]
     pub repository_id: i64,
-    /// Release promote branch. Platform-managed branches such as scalar-next and scalar-generated are reserved.
-    #[serde(rename = "baseBranch")]
-    pub base_branch: String,
-    /// Controls when a build becomes current and syncs to GitHub. Omit to preserve the saved policy.
+    /// Release promote branch, which cannot be a platform-managed one such as scalar-next or scalar-generated; omit to keep the branch the config declares, or `main` when it declares none or a platform-managed one.
+    #[serde(rename = "baseBranch", default, skip_serializing_if = "Option::is_none")]
+    pub base_branch: Option<String>,
+    /// Controls when a build becomes current and syncs to GitHub. The target follows the team's production policy unless it sets its own; a value equal to the team's is not stored. Omit to keep the current setting.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub promotion: Option<RepositoriesLinkBodyPromotion>,
     #[serde(rename = "prereleaseType", default, skip_serializing_if = "Option::is_none")]
@@ -53,15 +53,27 @@ impl RepositoriesLinkBody {
     /// argument, which is a breaking change either way.
     ///
     /// Set an optional field with its `with_*` setter:
-    /// `RepositoriesLinkBody::new(language, repository_id, base_branch).with_promotion(…)`.
-    pub fn new(language: RepositoriesLinkBodyLanguage, repository_id: i64, base_branch: impl Into<String>) -> Self {
+    /// `RepositoriesLinkBody::new(language, repository_id).with_base_branch(…)`.
+    pub fn new(language: RepositoriesLinkBodyLanguage, repository_id: i64) -> Self {
         Self {
             language,
             repository_id,
-            base_branch: base_branch.into(),
+            base_branch: None,
             promotion: None,
             prerelease_type: None,
         }
+    }
+
+    /// Sets `base_branch`, which `new` leaves unset.
+    pub fn with_base_branch(mut self, value: impl Into<String>) -> Self {
+        self.base_branch = Some(value.into());
+        self
+    }
+
+    /// Sets `base_branch` in place; the `&mut self` form of `with_base_branch`.
+    pub fn set_base_branch(&mut self, value: impl Into<String>) -> &mut Self {
+        self.base_branch = Some(value.into());
+        self
     }
 
     /// Sets `promotion`, which `new` leaves unset.
@@ -70,8 +82,20 @@ impl RepositoriesLinkBody {
         self
     }
 
+    /// Sets `promotion` in place; the `&mut self` form of `with_promotion`.
+    pub fn set_promotion(&mut self, value: RepositoriesLinkBodyPromotion) -> &mut Self {
+        self.promotion = Some(value);
+        self
+    }
+
     /// Sets `prerelease_type`, which `new` leaves unset.
     pub fn with_prerelease_type(mut self, value: impl Into<String>) -> Self {
+        self.prerelease_type = Some(value.into());
+        self
+    }
+
+    /// Sets `prerelease_type` in place; the `&mut self` form of `with_prerelease_type`.
+    pub fn set_prerelease_type(&mut self, value: impl Into<String>) -> &mut Self {
         self.prerelease_type = Some(value.into());
         self
     }
@@ -258,8 +282,20 @@ impl RepositoriesUpdatePublishingBody {
         self
     }
 
+    /// Sets `auth_method` in place; the `&mut self` form of `with_auth_method`.
+    pub fn set_auth_method(&mut self, value: RepositoriesUpdatePublishingBodyAuthMethod) -> &mut Self {
+        self.auth_method = Some(value);
+        self
+    }
+
     /// Sets `access`, which `new` leaves unset.
     pub fn with_access(mut self, value: RepositoriesUpdatePublishingBodyAccess) -> Self {
+        self.access = Some(value);
+        self
+    }
+
+    /// Sets `access` in place; the `&mut self` form of `with_access`.
+    pub fn set_access(&mut self, value: RepositoriesUpdatePublishingBodyAccess) -> &mut Self {
         self.access = Some(value);
         self
     }
@@ -270,8 +306,20 @@ impl RepositoriesUpdatePublishingBody {
         self
     }
 
+    /// Sets `tag` in place; the `&mut self` form of `with_tag`.
+    pub fn set_tag(&mut self, value: impl Into<String>) -> &mut Self {
+        self.tag = Some(value.into());
+        self
+    }
+
     /// Sets `artifact_id`, which `new` leaves unset.
     pub fn with_artifact_id(mut self, value: impl Into<String>) -> Self {
+        self.artifact_id = Some(value.into());
+        self
+    }
+
+    /// Sets `artifact_id` in place; the `&mut self` form of `with_artifact_id`.
+    pub fn set_artifact_id(&mut self, value: impl Into<String>) -> &mut Self {
         self.artifact_id = Some(value.into());
         self
     }
@@ -282,8 +330,20 @@ impl RepositoriesUpdatePublishingBody {
         self
     }
 
+    /// Sets `tap_repo` in place; the `&mut self` form of `with_tap_repo`.
+    pub fn set_tap_repo(&mut self, value: impl Into<String>) -> &mut Self {
+        self.tap_repo = Some(value.into());
+        self
+    }
+
     /// Sets `cask`, which `new` leaves unset.
     pub fn with_cask(mut self, value: bool) -> Self {
+        self.cask = Some(value);
+        self
+    }
+
+    /// Sets `cask` in place; the `&mut self` form of `with_cask`.
+    pub fn set_cask(&mut self, value: bool) -> &mut Self {
         self.cask = Some(value);
         self
     }
@@ -294,8 +354,20 @@ impl RepositoriesUpdatePublishingBody {
         self
     }
 
+    /// Sets `replace_formula` in place; the `&mut self` form of `with_replace_formula`.
+    pub fn set_replace_formula(&mut self, value: bool) -> &mut Self {
+        self.replace_formula = Some(value);
+        self
+    }
+
     /// Sets `registry`, which `new` leaves unset.
     pub fn with_registry(mut self, value: impl Into<String>) -> Self {
+        self.registry = Some(value.into());
+        self
+    }
+
+    /// Sets `registry` in place; the `&mut self` form of `with_registry`.
+    pub fn set_registry(&mut self, value: impl Into<String>) -> &mut Self {
         self.registry = Some(value.into());
         self
     }

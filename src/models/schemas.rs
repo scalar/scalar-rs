@@ -88,8 +88,20 @@ impl ManagedSchemaVersion {
         self
     }
 
+    /// Sets `yaml_sha` in place; the `&mut self` form of `with_yaml_sha`.
+    pub fn set_yaml_sha(&mut self, value: impl Into<String>) -> &mut Self {
+        self.yaml_sha = Some(value.into());
+        self
+    }
+
     /// Sets `json_sha`, which `new` leaves unset.
     pub fn with_json_sha(mut self, value: impl Into<String>) -> Self {
+        self.json_sha = Some(value.into());
+        self
+    }
+
+    /// Sets `json_sha` in place; the `&mut self` form of `with_json_sha`.
+    pub fn set_json_sha(&mut self, value: impl Into<String>) -> &mut Self {
         self.json_sha = Some(value.into());
         self
     }
@@ -140,8 +152,20 @@ impl SchemasCreateBody {
         self
     }
 
+    /// Sets `description` in place; the `&mut self` form of `with_description`.
+    pub fn set_description(&mut self, value: impl Into<String>) -> &mut Self {
+        self.description = Some(value.into());
+        self
+    }
+
     /// Sets `is_private`, which `new` leaves unset.
     pub fn with_is_private(mut self, value: bool) -> Self {
+        self.is_private = Some(value);
+        self
+    }
+
+    /// Sets `is_private` in place; the `&mut self` form of `with_is_private`.
+    pub fn set_is_private(&mut self, value: bool) -> &mut Self {
         self.is_private = Some(value);
         self
     }
@@ -182,14 +206,32 @@ impl SchemasUpdateBody {
         self
     }
 
+    /// Sets `title` in place; the `&mut self` form of `with_title`.
+    pub fn set_title(&mut self, value: impl Into<String>) -> &mut Self {
+        self.title = Some(value.into());
+        self
+    }
+
     /// Sets `description`, which `new` leaves unset.
     pub fn with_description(mut self, value: impl Into<String>) -> Self {
         self.description = Some(value.into());
         self
     }
 
+    /// Sets `description` in place; the `&mut self` form of `with_description`.
+    pub fn set_description(&mut self, value: impl Into<String>) -> &mut Self {
+        self.description = Some(value.into());
+        self
+    }
+
     /// Sets `is_private`, which `new` leaves unset.
     pub fn with_is_private(mut self, value: bool) -> Self {
+        self.is_private = Some(value);
+        self
+    }
+
+    /// Sets `is_private` in place; the `&mut self` form of `with_is_private`.
+    pub fn set_is_private(&mut self, value: bool) -> &mut Self {
         self.is_private = Some(value);
         self
     }

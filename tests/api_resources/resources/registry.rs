@@ -269,7 +269,8 @@ async fn create_api_document_version_all_params() {
                         "{\"openapi\":\"3.1.0\",\"info\":{\"title\":\"Acme API\",\"version\":\"1.2.0\"},\"paths\":{}}"
                             .to_string(),
                     )
-                    .with_force(false),
+                    .with_force(false)
+                    .with_is_current(true),
                 )
                 .send()
                 .await?;

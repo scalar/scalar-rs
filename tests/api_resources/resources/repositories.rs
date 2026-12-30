@@ -15,7 +15,7 @@ async fn link_required_params() {
                 .repositories()
                 .link(
                     "UakgbKJ5m9gl0JDMbcJqL",
-                    RepositoriesLinkBody::new(RepositoriesLinkBodyLanguage::Typescript, 123456789, "main".to_string()),
+                    RepositoriesLinkBody::new(RepositoriesLinkBodyLanguage::Typescript, 123456789),
                 )
                 .send()
                 .await?;
@@ -37,7 +37,8 @@ async fn link_all_params() {
                 .repositories()
                 .link(
                     "UakgbKJ5m9gl0JDMbcJqL",
-                    RepositoriesLinkBody::new(RepositoriesLinkBodyLanguage::Typescript, 123456789, "main".to_string())
+                    RepositoriesLinkBody::new(RepositoriesLinkBodyLanguage::Typescript, 123456789)
+                        .with_base_branch("main".to_string())
                         .with_promotion(RepositoriesLinkBodyPromotion::Automatic)
                         .with_prerelease_type("beta".to_string()),
                 )

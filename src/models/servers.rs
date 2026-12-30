@@ -144,14 +144,32 @@ impl ServersCreateBody {
         self
     }
 
+    /// Sets `slug` in place; the `&mut self` form of `with_slug`.
+    pub fn set_slug(&mut self, value: impl Into<String>) -> &mut Self {
+        self.slug = Some(value.into());
+        self
+    }
+
     /// Sets `version_uids`, which `new` leaves unset.
     pub fn with_version_uids(mut self, value: Vec<String>) -> Self {
         self.version_uids = Some(value);
         self
     }
 
+    /// Sets `version_uids` in place; the `&mut self` form of `with_version_uids`.
+    pub fn set_version_uids(&mut self, value: Vec<String>) -> &mut Self {
+        self.version_uids = Some(value);
+        self
+    }
+
     /// Sets `project_uids`, which `new` leaves unset.
     pub fn with_project_uids(mut self, value: Vec<String>) -> Self {
+        self.project_uids = Some(value);
+        self
+    }
+
+    /// Sets `project_uids` in place; the `&mut self` form of `with_project_uids`.
+    pub fn set_project_uids(&mut self, value: Vec<String>) -> &mut Self {
         self.project_uids = Some(value);
         self
     }

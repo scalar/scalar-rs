@@ -79,14 +79,32 @@ impl AccessGroupsCreateBody {
         self
     }
 
+    /// Sets `name` in place; the `&mut self` form of `with_name`.
+    pub fn set_name(&mut self, value: impl Into<String>) -> &mut Self {
+        self.name = Some(value.into());
+        self
+    }
+
     /// Sets `slug`, which `new` leaves unset.
     pub fn with_slug(mut self, value: impl Into<String>) -> Self {
         self.slug = Some(value.into());
         self
     }
 
+    /// Sets `slug` in place; the `&mut self` form of `with_slug`.
+    pub fn set_slug(&mut self, value: impl Into<String>) -> &mut Self {
+        self.slug = Some(value.into());
+        self
+    }
+
     /// Sets `allowed_domains`, which `new` leaves unset.
     pub fn with_allowed_domains(mut self, value: serde_json::Value) -> Self {
+        self.allowed_domains = Some(value);
+        self
+    }
+
+    /// Sets `allowed_domains` in place; the `&mut self` form of `with_allowed_domains`.
+    pub fn set_allowed_domains(&mut self, value: serde_json::Value) -> &mut Self {
         self.allowed_domains = Some(value);
         self
     }
@@ -158,8 +176,20 @@ impl AccessGroupsUpdateBody {
         self
     }
 
+    /// Sets `name` in place; the `&mut self` form of `with_name`.
+    pub fn set_name(&mut self, value: impl Into<String>) -> &mut Self {
+        self.name = Some(value.into());
+        self
+    }
+
     /// Sets `slug`, which `new` leaves unset.
     pub fn with_slug(mut self, value: impl Into<String>) -> Self {
+        self.slug = Some(value.into());
+        self
+    }
+
+    /// Sets `slug` in place; the `&mut self` form of `with_slug`.
+    pub fn set_slug(&mut self, value: impl Into<String>) -> &mut Self {
         self.slug = Some(value.into());
         self
     }

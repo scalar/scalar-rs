@@ -46,6 +46,12 @@ impl Team {
         self.image_uri = Some(value.into());
         self
     }
+
+    /// Sets `image_uri` in place; the `&mut self` form of `with_image_uri`.
+    pub fn set_image_uri(&mut self, value: impl Into<String>) -> &mut Self {
+        self.image_uri = Some(value.into());
+        self
+    }
 }
 
 pub type TeamName = String;

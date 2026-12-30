@@ -81,8 +81,20 @@ impl RulesCreateRulesetBody {
         self
     }
 
+    /// Sets `description` in place; the `&mut self` form of `with_description`.
+    pub fn set_description(&mut self, value: impl Into<String>) -> &mut Self {
+        self.description = Some(value.into());
+        self
+    }
+
     /// Sets `is_private`, which `new` leaves unset.
     pub fn with_is_private(mut self, value: bool) -> Self {
+        self.is_private = Some(value);
+        self
+    }
+
+    /// Sets `is_private` in place; the `&mut self` form of `with_is_private`.
+    pub fn set_is_private(&mut self, value: bool) -> &mut Self {
         self.is_private = Some(value);
         self
     }
@@ -129,8 +141,20 @@ impl RulesUpdateRulesetBody {
         self
     }
 
+    /// Sets `namespace` in place; the `&mut self` form of `with_namespace`.
+    pub fn set_namespace(&mut self, value: impl Into<String>) -> &mut Self {
+        self.namespace = Some(value.into());
+        self
+    }
+
     /// Sets `slug`, which `new` leaves unset.
     pub fn with_slug(mut self, value: impl Into<String>) -> Self {
+        self.slug = Some(value.into());
+        self
+    }
+
+    /// Sets `slug` in place; the `&mut self` form of `with_slug`.
+    pub fn set_slug(&mut self, value: impl Into<String>) -> &mut Self {
         self.slug = Some(value.into());
         self
     }
@@ -141,14 +165,32 @@ impl RulesUpdateRulesetBody {
         self
     }
 
+    /// Sets `title` in place; the `&mut self` form of `with_title`.
+    pub fn set_title(&mut self, value: impl Into<String>) -> &mut Self {
+        self.title = Some(value.into());
+        self
+    }
+
     /// Sets `description`, which `new` leaves unset.
     pub fn with_description(mut self, value: impl Into<String>) -> Self {
         self.description = Some(value.into());
         self
     }
 
+    /// Sets `description` in place; the `&mut self` form of `with_description`.
+    pub fn set_description(&mut self, value: impl Into<String>) -> &mut Self {
+        self.description = Some(value.into());
+        self
+    }
+
     /// Sets `is_private`, which `new` leaves unset.
     pub fn with_is_private(mut self, value: bool) -> Self {
+        self.is_private = Some(value);
+        self
+    }
+
+    /// Sets `is_private` in place; the `&mut self` form of `with_is_private`.
+    pub fn set_is_private(&mut self, value: bool) -> &mut Self {
         self.is_private = Some(value);
         self
     }
